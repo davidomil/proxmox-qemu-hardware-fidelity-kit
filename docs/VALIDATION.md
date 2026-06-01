@@ -18,6 +18,8 @@ ssh "$NODE" "python3 $REMOTE_DIR/tools/rtl8139-pci-subsystem-qtest-probe.py --qe
 ssh "$NODE" "python3 $REMOTE_DIR/tools/pci-bridge-id-qtest-probe.py --qemu /usr/bin/kvm"
 ssh "$NODE" "python3 $REMOTE_DIR/tools/pci-layout-qtest-probe.py --qemu /usr/bin/kvm"
 ssh "$NODE" "python3 $REMOTE_DIR/tools/ahci-qtest-probe.py --qemu /usr/bin/kvm"
+ssh "$NODE" "python3 $REMOTE_DIR/tools/fwcfg-signature-qtest.py --qemu /usr/bin/kvm --consume-acpi"
+ssh "$NODE" "python3 $REMOTE_DIR/tools/fwcfg-acpi-qtest-dump.py --qemu /usr/bin/kvm --list-fwcfg-files"
 ```
 
 ## Windows Inventory
@@ -39,6 +41,12 @@ Run the hardware inventory:
 ssh "$WIN" "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\$WINUSER\Tools\windows-al-khaser-surface-inventory.ps1 -OutputDir C:\Users\$WINUSER\Tools\hardware-fidelity-inventory\manual"
 ```
 
+After copying an inventory directory back to this repository, summarize it with:
+
+```bash
+python3 tools/compare-detector-artifact-inventory.py path/to/manual
+```
+
 Run Pafish repeat testing only after the VM has been up long enough that uptime
 checks are not expected to fire:
 
@@ -46,8 +54,9 @@ checks are not expected to fire:
 ssh "$WIN" "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\$WINUSER\Tools\run-pafish-repeat.ps1 -OutputDir C:\Users\$WINUSER\Tools\hardware-fidelity-inventory\pafish-repeat -Runs 5"
 ```
 
-In the verified run, remaining Pafish findings were limited to mouse/dialog
-interaction checks caused by launching through Windows OpenSSH.
+Pafish runs launched through Windows OpenSSH can report mouse or dialog
+interaction artifacts. Confirm suspicious interaction findings from an
+interactive Windows session before treating them as QEMU identity regressions.
 
 ## CPU Timing And Power Plan
 
@@ -55,10 +64,11 @@ Keep Windows on Balanced:
 
 ```bash
 ssh "$WIN" "cmd /c powercfg /GETACTIVESCHEME"
+ssh "$WIN" "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\$WINUSER\Tools\measure-cpuid-rdtsc.ps1"
 ```
 
-The Windows High Performance plan was rejected because it reintroduced a
-Pafish RDTSC forced-VM-exit finding in the verified run.
+Keep the guest on Balanced while validating. The Windows High Performance plan
+can change timing behavior and should not be used as the baseline.
 
 ## Optional Scheduler Weight
 

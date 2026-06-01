@@ -13,7 +13,7 @@ Before deployment:
 5. Do not apply the experimental KVM timing patch unless you are prepared to
    stop all KVM guests and recover the host KVM module state.
 
-Boundaries from the verified run:
+Use this baseline while testing:
 
 ```text
 Accepted:
@@ -23,13 +23,12 @@ Accepted:
   Windows Balanced power plan
 
 Rejected:
-  Windows High Performance power plan; it reintroduced an RDTSC Pafish signal.
+  Windows High Performance power plan as the validation baseline.
   full-host synthetic CPU contention as a validation method.
 
 Experimental:
-  pve-kernel-6.17.2-kvm-cpuid-leaf0-tsc-adjust.patch
+  patches/pve-kernel-6.17.2-kvm-cpuid-leaf0-tsc-adjust.experimental.patch
 ```
 
 Do not treat detector silence as proof that every application will accept the
 VM as physical hardware.
-

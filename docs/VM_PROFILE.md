@@ -10,19 +10,37 @@ Before running it on another setup, provide every site-specific value. The
 script intentionally refuses to apply the profile when required machine identity
 variables are missing.
 
-## Values You Must Replace
+## Required Values
 
 ```text
 VMID or PVE_VM_CONFIG
-hostpci0 and hostpci1 GPU/audio PCI addresses
-net0 MAC address
-sata0 and sata1 storage IDs and serials
-SMBIOS UUID and identity values
+GPU_PCI_ADDR
+GPU_AUDIO_PCI_ADDR
+NIC_MAC
+SATA0_VOLUME
+SATA1_VOLUME
+SATA0_SERIAL
+SATA1_SERIAL
+SMBIOS_UUID
+BOARD_SERIAL
+```
+
+## Values You Should Replace Before Validation
+
+The script has explicit `Example ...` defaults for the remaining identity
+fields. Replace them before treating a validation run as meaningful:
+
+```text
+BIOS, board, chassis, CPU, memory, connector, and slot identity values
 all raw -smbios type 0/2/3/4/8/9/17 values in args
 machine type if your Proxmox node does not provide pc-q35-10.1
 ```
 
-The verified profile used:
+The Proxmox VM config value is `pc-q35-10.1`. The qtest tools and captured
+runtime baseline may show the expanded Proxmox runtime machine name
+`pc-q35-10.1+pve0`.
+
+The target profile is:
 
 ```text
 CPU: host, hidden, +pcid, no hypervisor CPUID bit, no KVM paravirt CPU flags
@@ -51,10 +69,3 @@ If you want to target a non-standard config path:
 ```bash
 ssh "$NODE" "PVE_VM_CONFIG=/etc/pve/qemu-server/$VMID.conf VMID=$VMID ... python3 $REMOTE_DIR/scripts/proxmox-vm-strict-config.py"
 ```
-
-## Boot Recovery Note
-
-Do not use the old diagnostic VGA profile as the recovery target for this
-setup. In the verified run, the diagnostic VGA profile reached Windows but
-BSODed with `PAGE_FAULT_IN_NONPAGED_AREA`. The recovered booting state was the
-strict GPU-passthrough profile.

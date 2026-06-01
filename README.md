@@ -1,7 +1,7 @@
 # Proxmox QEMU Hardware-Fidelity Kit
 
-This repository contains the reproducible build, deployment, VM configuration,
-and validation artifacts from a Proxmox VE hardware-fidelity experiment.
+This repository contains the files needed to build, install, configure, and
+validate a patched Proxmox QEMU setup on a Proxmox VE node.
 
 The goal is to reduce obvious guest-visible QEMU/Proxmox virtual-machine
 markers in a Windows VM by rebuilding Proxmox's QEMU package, optionally
@@ -14,7 +14,7 @@ coverage tools, not as a complete decision engine.
 
 ## Verified Baseline
 
-The captured run was verified on:
+These files target this tested package family:
 
 ```text
 Proxmox VE:          9.1.1
@@ -27,62 +27,33 @@ Machine type:        pc-q35-10.1+pve0
 Guest profile:       Windows VM with GPU passthrough, SATA disks, rtl8139 NIC
 ```
 
-Port the patches before using this on a different Proxmox/QEMU major version.
+Port the patches before using a different Proxmox/QEMU major version.
 Do not apply these files blindly to a production node.
 
-## Repository Layout
+## Anti-Cheat VM Compatibility
 
-```text
-patches/
-  qemu-10.2.1-proxmox-expanded-ad.patch
-  pve-edk2-firmware-4.2025.05-ad1.patch
-  pve-kernel-6.17.2-kvm-cpuid-leaf0-tsc-adjust.experimental.patch
+This kit is for controlled compatibility testing of Windows VMs on Proxmox,
+including games or applications that use Easy Anti-Cheat and reject obvious VM
+identity surfaces. It rebuilds QEMU, optionally rebuilds OVMF, and applies a VM
+hardware profile so you can test a less obviously virtualized guest.
 
-scripts/
-  run-build-container.sh
-  build-patched-qemu.sh
-  install-on-node.sh
-  verify-package-in-container.sh
-  run-edk2-build-container.sh
-  build-patched-edk2-firmware.sh
-  proxmox-vm-strict-config.py
-  proxmox-q35-z370-config.py
+This is not a guarantee that Easy Anti-Cheat, a specific game, or an online
+service will allow the VM. Epic documents a `Cannot run under Virtual Machine`
+Easy Anti-Cheat error and states that the Easy Anti-Cheat client interface is
+not currently supported on virtual machines:
+<https://www.epicgames.com/help/c-202300000001639/c-202300000001736/errore-easy-anti-cheat-eac-impossibile-eseguire-in-una-macchina-virtuale-cannot-run-under-virtual-machine-a202300000085408>.
 
-tools/
-  qtest and inventory comparison helpers
+Use this only on infrastructure you administer and only where the software or
+service terms allow VM use.
 
-windows/
-  PowerShell inventory, cleanup, timing, and Pafish repeat wrappers
+## Deployment Path
 
-docs/
-  step-by-step build, deploy, validation, rollback, and porting guides
-
-evidence/
-  sanitized evidence notes only; raw private logs are intentionally excluded
-```
-
-## Quick Start
-
-1. Read [docs/SAFETY_AND_SCOPE.md](docs/SAFETY_AND_SCOPE.md).
+1. Read [docs/SAFETY_AND_SCOPE.md](docs/SAFETY_AND_SCOPE.md) and prepare rollback access.
 2. Build the patched QEMU package with [docs/BUILD.md](docs/BUILD.md).
 3. Install the package and optional OVMF firmware with [docs/DEPLOY.md](docs/DEPLOY.md).
 4. Adapt the VM hardware profile with [docs/VM_PROFILE.md](docs/VM_PROFILE.md).
 5. Validate host and guest-visible surfaces with [docs/VALIDATION.md](docs/VALIDATION.md).
 6. Keep the rollback commands in [docs/ROLLBACK.md](docs/ROLLBACK.md) open while testing.
 
-The sanitized implementation chronology is preserved in
-[docs/IMPLEMENTATION_LOG.md](docs/IMPLEMENTATION_LOG.md). Raw command logs from
-the original environment are intentionally excluded from the public repository.
-
-## Source Quality
-
-Primary sources used while preparing this repository:
-
-- Proxmox package repository and source/build conventions from Proxmox
-  documentation and Proxmox project repositories.
-- QEMU source from Proxmox `pve-qemu`.
-- GitHub official documentation for public repository creation and `gh repo create`.
-- Microsoft BCDEdit documentation for the temporary Windows recovery work.
-
-Supporting sources include detector source code and local Proxmox/Windows
-command output reviewed before publication. Private raw logs are not included.
+If your node is not on the verified package family, start with
+[docs/PORTING_NOTES.md](docs/PORTING_NOTES.md).

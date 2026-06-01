@@ -34,7 +34,18 @@ out/pve-qemu-kvm_10.2.1-2+ad45_amd64.changes
 out/qemu-10.2.1-proxmox-expanded-ad.patch
 ```
 
-The build script also runs local qtest checks against the unpacked package.
+The build script also records local verification artifacts under `out/`:
+
+```text
+out/pve-qemu-kvm_10.2.1-2+ad45_control.txt
+out/qemu-system-x86_64-version.txt
+out/rtl8139-pci-subsystem-probe-10.2.1-2+ad45.txt
+out/pci-bridge-id-qtest-probe-10.2.1-2+ad45.txt
+out/pci-layout-qtest-probe-10.2.1-2+ad45.txt
+out/qemu-system-x86_64-string-check.txt
+```
+
+Those qtest checks run against the unpacked package before deployment.
 
 ## Verify Existing Output In A Container
 
@@ -50,9 +61,8 @@ docker run --rm \
 
 ## Build OVMF Firmware
 
-The firmware rebuild is optional but was part of the verified setup. It changes
-the Proxmox OVMF firmware vendor string from the Proxmox EDK2 distribution
-string to an AMI-style string.
+The firmware rebuild is optional. It changes the Proxmox OVMF firmware vendor
+string from the Proxmox EDK2 distribution string to an AMI-style string.
 
 ```bash
 ./scripts/run-edk2-build-container.sh
@@ -68,7 +78,9 @@ out/edk2-ad1/pve-edk2-firmware-legacy_4.2025.05-2+ad1_all.deb
 
 ## Porting To Another Proxmox Version
 
-If your node is not on the verified package family, first identify its source:
+If your node is not on the verified package family, read
+[PORTING_NOTES.md](PORTING_NOTES.md) before building. First identify the package
+versions on the target node:
 
 ```bash
 ssh "$NODE" "dpkg-query -W pve-qemu-kvm qemu-server pve-edk2-firmware pve-manager"

@@ -12,6 +12,13 @@ The QEMU submodule revision used by that package was:
 2d3df8abca265c9bcc9e438d691d561592060998
 ```
 
+The optional firmware patch build defaults to Proxmox `pve-edk2-firmware`
+commit:
+
+```text
+224fdd7df4e9aedea8b6821eb44545cf9c247584
+```
+
 Porting checklist:
 
 1. Identify the target Proxmox package versions.
@@ -20,7 +27,7 @@ Porting checklist:
 4. Resolve hunks in source, not in generated package output.
 5. Run `git diff --check`.
 6. Build with the same Debian/Proxmox suite as the target node.
-7. Verify the package with the qtest tools before installing it on a VM host.
+7. Verify the package with the qtest and fw_cfg tools before installing it on a VM host.
 8. Power-cycle the VM after package install.
 
 Important patch areas:
@@ -35,6 +42,5 @@ USB/input/audio strings
 QEMU guest agent installer/service strings
 ```
 
-Do not copy VM-specific SMBIOS serials, UUIDs, disk IDs, MAC addresses, or PCI
-addresses from the evidence logs to another machine.
-
+Do not copy SMBIOS serials, UUIDs, disk IDs, MAC addresses, or PCI addresses
+from another machine. Generate values for the target VM.

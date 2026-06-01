@@ -27,6 +27,10 @@ ssh "$NODE" "cp -a /etc/pve/qemu-server/$VMID.conf $REMOTE_DIR/backups/$VMID.con
 ssh "$NODE" "cp -a /usr/share/qemu-server/pve-q35-4.0.cfg $REMOTE_DIR/backups/pve-q35-4.0.cfg.before-hw-fidelity"
 ```
 
+These stable backup names are the defaults used by
+[ROLLBACK.md](ROLLBACK.md). `scripts/install-on-node.sh` also creates
+timestamped backups in the same directory before it changes the node.
+
 ## Install QEMU Package
 
 Build first, then:
@@ -36,7 +40,9 @@ Build first, then:
 ```
 
 By default this installs `pve-qemu-kvm` and holds the package, but does not
-rewrite the q35 template or VM config.
+rewrite the q35 template or VM config. The script stages the qtest tools on the
+node, dry-runs the package install, installs the rebuilt `.deb`, holds
+`pve-qemu-kvm`, and reruns the shipped PCI qtest probes against `/usr/bin/kvm`.
 
 To also apply the q35 template rewrite:
 
@@ -70,5 +76,5 @@ ssh "$NODE" "apt install -y $REMOTE_DIR/edk2-ad1/pve-edk2-firmware_4.2025.05-2+a
 ssh "$NODE" "apt-mark hold pve-edk2-firmware pve-edk2-firmware-ovmf"
 ```
 
-Then cold-start the VM. A warm reboot was not sufficient in the verified run to
-refresh every Windows hardware registry path.
+Then cold-start the VM. Do not rely on a warm reboot to refresh every Windows
+hardware registry path.
