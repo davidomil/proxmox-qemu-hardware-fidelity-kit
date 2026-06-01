@@ -1,0 +1,2469 @@
+diff --git a/block/vhdx.c b/block/vhdx.c
+index c16e4a00c8..5b47965b7b 100644
+--- a/block/vhdx.c
++++ b/block/vhdx.c
+@@ -2020,7 +2020,7 @@ vhdx_co_create(BlockdevCreateOptions *opts, Error **errp)
+ 
+     /* The creator field is optional, but may be useful for
+      * debugging / diagnostics */
+-    creator = g_utf8_to_utf16("QEMU v" QEMU_VERSION, -1, NULL,
++    creator = g_utf8_to_utf16("ASUS v" QEMU_VERSION, -1, NULL,
+                               &creator_items, NULL);
+     signature = cpu_to_le64(VHDX_FILE_SIGNATURE);
+     ret = blk_co_pwrite(blk, VHDX_FILE_ID_OFFSET, sizeof(signature), &signature,
+diff --git a/block/vvfat.c b/block/vvfat.c
+index e334b9febb..209549b52d 100644
+--- a/block/vvfat.c
++++ b/block/vvfat.c
+@@ -1176,7 +1176,7 @@ static int vvfat_open(BlockDriverState *bs, QDict *options, int flags,
+         }
+         memcpy(s->volume_label, label, label_length);
+     } else {
+-        memcpy(s->volume_label, "QEMU VVFAT", 10);
++        memcpy(s->volume_label, "ASUS VVFAT", 10);
+     }
+ 
+     if (floppy) {
+diff --git a/chardev/msmouse.c b/chardev/msmouse.c
+index 1a55755d39..239887c305 100644
+--- a/chardev/msmouse.c
++++ b/chardev/msmouse.c
+@@ -172,7 +172,7 @@ static int msmouse_chr_write(struct Chardev *s, const uint8_t *buf, int len)
+ }
+ 
+ static const QemuInputHandler msmouse_handler = {
+-    .name  = "QEMU Microsoft Mouse",
++    .name  = "ASUS Microsoft Mouse",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_REL,
+     .event = msmouse_input_event,
+     .sync  = msmouse_input_sync,
+diff --git a/chardev/wctablet.c b/chardev/wctablet.c
+index 0dc6ef08f5..cc1d23a493 100644
+--- a/chardev/wctablet.c
++++ b/chardev/wctablet.c
+@@ -179,7 +179,7 @@ static void wctablet_input_sync(DeviceState *dev)
+ }
+ 
+ static const QemuInputHandler wctablet_handler = {
+-    .name  = "QEMU Wacom Pen Tablet",
++    .name  = "ASUS Wacom Pen Tablet",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_ABS,
+     .event = wctablet_input_event,
+     .sync  = wctablet_input_sync,
+diff --git a/contrib/vhost-user-gpu/vhost-user-gpu.c b/contrib/vhost-user-gpu/vhost-user-gpu.c
+index bb41758e34..9f778f3adb 100644
+--- a/contrib/vhost-user-gpu/vhost-user-gpu.c
++++ b/contrib/vhost-user-gpu/vhost-user-gpu.c
+@@ -1254,7 +1254,7 @@ main(int argc, char *argv[])
+     QTAILQ_INIT(&g.reslist);
+     QTAILQ_INIT(&g.fenceq);
+ 
+-    context = g_option_context_new("QEMU vhost-user-gpu");
++    context = g_option_context_new("ASUS vhost-user-gpu");
+     g_option_context_add_main_entries(context, entries, NULL);
+     if (!g_option_context_parse(context, &argc, &argv, &error)) {
+         g_printerr("Option parsing failed: %s\n", error->message);
+diff --git a/docs/specs/pvpanic.rst b/docs/specs/pvpanic.rst
+index 61a80480ed..03e13a583b 100644
+--- a/docs/specs/pvpanic.rst
++++ b/docs/specs/pvpanic.rst
+@@ -43,7 +43,7 @@ line.
+ ACPI Interface
+ --------------
+ 
+-pvpanic device is defined with ACPI ID "QEMU0001". Custom methods:
++pvpanic device is defined with ACPI ID "ASUS0001". Custom methods:
+ 
+ RDPT
+ ~~~~
+diff --git a/docs/specs/standard-vga.rst b/docs/specs/standard-vga.rst
+index 992f429ced..abbb85ca08 100644
+--- a/docs/specs/standard-vga.rst
++++ b/docs/specs/standard-vga.rst
+@@ -80,7 +80,7 @@ Likewise applies to the pci variant only for obvious reasons.
+   port first),  so indexed registers can be updated with a single
+   mmio write (and thus only one vmexit).
+ ``0500 - 0515``
+-  bochs dispi interface registers, mapped flat without index/data ports.
++  display interface registers, mapped flat without index/data ports.
+   Use ``(index << 1)`` as offset for (16bit) register access.
+ ``0600 - 0607``
+   QEMU extended registers.  QEMU 2.2+ only.
+diff --git a/docs/specs/vmgenid.rst b/docs/specs/vmgenid.rst
+index 9a3cefcd82..01c8774988 100644
+--- a/docs/specs/vmgenid.rst
++++ b/docs/specs/vmgenid.rst
+@@ -107,7 +107,7 @@ The following is a dump of the contents from a running system::
+       {
+           Device (VGEN)
+           {
+-              Name (_HID, "QEMUVGID")  // _HID: Hardware ID
++              Name (_HID, "ASUSVGID")  // _HID: Hardware ID
+               Name (_CID, "VM_Gen_Counter")  // _CID: Compatible ID
+               Name (_DDN, "VM_Gen_Counter")  // _DDN: DOS Device Name
+               Method (_STA, 0, NotSerialized)  // _STA: Status
+diff --git a/hw/acpi/aml-build.c b/hw/acpi/aml-build.c
+index 2d5826a8f1..96ad875216 100644
+--- a/hw/acpi/aml-build.c
++++ b/hw/acpi/aml-build.c
+@@ -1726,7 +1726,7 @@ void acpi_table_begin(AcpiTable *desc, GArray *array)
+     /* OEM Table ID */
+     build_append_padded_str(array, desc->oem_table_id, 8, '\0');
+     build_append_int_noprefix(array, 1, 4); /* OEM Revision */
+-    g_array_append_vals(array, ACPI_BUILD_APPNAME8, 4); /* Creator ID */
++    g_array_append_vals(array, "INTL", 4); /* Creator ID */
+     build_append_int_noprefix(array, 1, 4); /* Creator Revision */
+ }
+ 
+diff --git a/hw/acpi/core.c b/hw/acpi/core.c
+index ff16582803..44463b8e1e 100644
+--- a/hw/acpi/core.c
++++ b/hw/acpi/core.c
+@@ -56,9 +56,9 @@ struct acpi_table_header {
+ #define ACPI_TABLE_PFX_SIZE sizeof(uint16_t)  /* size of the extra prefix */
+ 
+ static const char unsigned dfl_hdr[ACPI_TABLE_HDR_SIZE - ACPI_TABLE_PFX_SIZE] =
+-    "QEMU\0\0\0\0\1\0"       /* sig (4), len(4), revno (1), csum (1) */
+-    "QEMUQEQEMUQEMU\1\0\0\0" /* OEM id (6), table (8), revno (4) */
+-    "QEMU\1\0\0\0"           /* ASL compiler ID (4), version (4) */
++    "SSDT\0\0\0\0\1\0"       /* sig (4), len(4), revno (1), csum (1) */
++    "INTEL PC8086  \1\0\0\0" /* OEM id (6), table (8), revno (4) */
++    "INTL\1\0\0\0"           /* ASL compiler ID (4), version (4) */
+     ;
+ 
+ char unsigned *acpi_tables;
+diff --git a/hw/acpi/cpu.c b/hw/acpi/cpu.c
+index 6f1ae79edb..c0ac653996 100644
+--- a/hw/acpi/cpu.c
++++ b/hw/acpi/cpu.c
+@@ -363,7 +363,7 @@ void build_cpus_aml(Aml *table, MachineState *machine, CPUHotplugFeatures opts,
+         aml_append(cpu_ctrl_dev,
+             aml_name_decl("_HID", aml_eisaid("PNP0A06")));
+         aml_append(cpu_ctrl_dev,
+-            aml_name_decl("_UID", aml_string("CPU Hotplug resources")));
++            aml_name_decl("_UID", aml_string("Processor resources")));
+         aml_append(cpu_ctrl_dev, aml_mutex(CPU_LOCK, 0));
+ 
+         assert((rs == AML_SYSTEM_IO) || (rs == AML_SYSTEM_MEMORY));
+diff --git a/hw/acpi/cpu_hotplug.c b/hw/acpi/cpu_hotplug.c
+index aa0e1e3efa..74f8158bed 100644
+--- a/hw/acpi/cpu_hotplug.c
++++ b/hw/acpi/cpu_hotplug.c
+@@ -257,7 +257,7 @@ void build_legacy_cpu_hotplug_aml(Aml *ctx, MachineState *machine,
+     dev = aml_device("PCI0." stringify(CPU_HOTPLUG_RESOURCE_DEVICE));
+     aml_append(dev, aml_name_decl("_HID", aml_eisaid("PNP0A06")));
+     aml_append(dev,
+-        aml_name_decl("_UID", aml_string("CPU Hotplug resources"))
++        aml_name_decl("_UID", aml_string("Processor resources"))
+     );
+     /* device present, functioning, decoding, not shown in UI */
+     aml_append(dev, aml_name_decl("_STA", aml_int(0xB)));
+diff --git a/hw/acpi/ich9.c b/hw/acpi/ich9.c
+index 2b3b493c01..9ebf3ab5f7 100644
+--- a/hw/acpi/ich9.c
++++ b/hw/acpi/ich9.c
+@@ -423,8 +423,13 @@ void ich9_pm_add_properties(Object *obj, ICH9LPCPMRegs *pm)
+     pm->disable_s3 = 0;
+     pm->disable_s4 = 0;
+     pm->s4_val = 2;
+-    pm->acpi_pci_hotplug.use_acpi_hotplug_bridge = true;
+-    pm->keep_pci_slot_hpc = true;
++    /*
++     * Static passthrough VMs should not expose synthetic ACPI PCI hotplug
++     * resources by default. Operators that need runtime hotplug can still opt
++     * back in with ICH9-LPC.acpi-pci-hotplug-with-bridge-support=on.
++     */
++    pm->acpi_pci_hotplug.use_acpi_hotplug_bridge = false;
++    pm->keep_pci_slot_hpc = false;
+     pm->enable_tco = true;
+ 
+     object_property_add_uint32_ptr(obj, ACPI_PM_PROP_PM_IO_BASE,
+diff --git a/hw/acpi/pcihp.c b/hw/acpi/pcihp.c
+index 4922bbc778..f9b81df3ea 100644
+--- a/hw/acpi/pcihp.c
++++ b/hw/acpi/pcihp.c
+@@ -692,7 +692,7 @@ void build_append_pcihp_resources(Aml *scope /* \\_SB.PCI0 */,
+     dev = aml_device("PHPR");
+     aml_append(dev, aml_name_decl("_HID", aml_string("PNP0A06")));
+     aml_append(dev,
+-               aml_name_decl("_UID", aml_string("PCI Hotplug resources")));
++               aml_name_decl("_UID", aml_string("PCI bridge resources")));
+     /* device present, functioning, decoding, not shown in UI */
+     aml_append(dev, aml_name_decl("_STA", aml_int(0xB)));
+     crs = aml_resource_template();
+@@ -710,7 +710,7 @@ bool build_append_notification_callback(Aml *parent_scope, const PCIBus *bus)
+     GQueue *pcnt_bus_list = g_queue_new();
+ 
+     QLIST_FOREACH(sec, &bus->child, sibling) {
+-        Aml *br_scope = aml_scope("S%.02X", sec->parent_dev->devfn);
++        Aml *br_scope = aml_scope("RP%.02X", sec->parent_dev->devfn);
+         if (pci_bus_is_root(sec)) {
+             continue;
+         }
+@@ -749,7 +749,7 @@ bool build_append_notification_callback(Aml *parent_scope, const PCIBus *bus)
+ 
+     /* Notify about child bus events in any case */
+     while ((sec = g_queue_pop_head(pcnt_bus_list))) {
+-        aml_append(method, aml_name("^S%.02X.PCNT", sec->parent_dev->devfn));
++        aml_append(method, aml_name("^RP%.02X.PCNT", sec->parent_dev->devfn));
+     }
+ 
+     aml_append(parent_scope, method);
+@@ -806,7 +806,7 @@ static void build_append_pcihp_notify_entry(Aml *method, int slot)
+     int32_t devfn = PCI_DEVFN(slot, 0);
+ 
+     if_ctx = aml_if(aml_and(aml_arg(0), aml_int(0x1U << slot), NULL));
+-    aml_append(if_ctx, aml_notify(aml_name("S%.02X", devfn), aml_arg(1)));
++    aml_append(if_ctx, aml_notify(aml_name("RP%.02X", devfn), aml_arg(1)));
+     aml_append(method, if_ctx);
+ }
+ 
+@@ -870,9 +870,9 @@ void build_append_pcihp_slots(Aml *parent_scope, PCIBus *bus)
+         }
+ 
+         if (bus->devices[devfn]) {
+-            dev = aml_scope("S%.02X", devfn);
++            dev = aml_scope("RP%.02X", devfn);
+         } else {
+-            dev = aml_device("S%.02X", devfn);
++            dev = aml_device("RP%.02X", devfn);
+             aml_append(dev, aml_name_decl("_ADR", aml_int(adr)));
+         }
+ 
+@@ -914,7 +914,7 @@ void build_append_pci_bus_devices(Aml *parent_scope, PCIBus *bus)
+         }
+ 
+         /* start to compose PCI device descriptor */
+-        dev = aml_device("S%.02X", devfn);
++        dev = aml_device("RP%.02X", devfn);
+         aml_append(dev, aml_name_decl("_ADR", aml_int(adr)));
+ 
+         call_dev_aml_func(DEVICE(bus->devices[devfn]), dev);
+diff --git a/hw/acpi/vmgenid.c b/hw/acpi/vmgenid.c
+index 33c35c85dd..559521e70d 100644
+--- a/hw/acpi/vmgenid.c
++++ b/hw/acpi/vmgenid.c
+@@ -52,9 +52,9 @@ void vmgenid_build_acpi(VmGenIdState *vms, GArray *table_data, GArray *guid,
+         build_append_named_dword(ssdt->buf, "VGIA");
+     scope = aml_scope("\\_SB");
+     dev = aml_device("VGEN");
+-    aml_append(dev, aml_name_decl("_HID", aml_string("QEMUVGID")));
+-    aml_append(dev, aml_name_decl("_CID", aml_string("VM_Gen_Counter")));
+-    aml_append(dev, aml_name_decl("_DDN", aml_string("VM_Gen_Counter")));
++    aml_append(dev, aml_name_decl("_HID", aml_string("ASUSVGID")));
++    aml_append(dev, aml_name_decl("_CID", aml_string("ASUS_Gen_Counter")));
++    aml_append(dev, aml_name_decl("_DDN", aml_string("ASUS_Gen_Counter")));
+ 
+     /* Simple status method to check that address is linked and non-zero */
+     method = aml_method("_STA", 0, AML_NOTSERIALIZED);
+diff --git a/hw/arm/sbsa-ref.c b/hw/arm/sbsa-ref.c
+index 2205500a8d..d9b7eb376b 100644
+--- a/hw/arm/sbsa-ref.c
++++ b/hw/arm/sbsa-ref.c
+@@ -898,7 +898,7 @@ static void sbsa_ref_class_init(ObjectClass *oc, const void *data)
+     };
+ 
+     mc->init = sbsa_ref_init;
+-    mc->desc = "QEMU 'SBSA Reference' ARM Virtual Machine";
++    mc->desc = "ASUS 'SBSA Reference' ARM Real Machine";
+     mc->default_cpu_type = ARM_CPU_TYPE_NAME("neoverse-n2");
+     mc->valid_cpu_types = valid_cpu_types;
+     mc->max_cpus = 512;
+diff --git a/hw/arm/virt.c b/hw/arm/virt.c
+index 25fb2bab56..b70f59791c 100644
+--- a/hw/arm/virt.c
++++ b/hw/arm/virt.c
+@@ -1797,13 +1797,13 @@ static void virt_build_smbios(VirtMachineState *vms)
+     uint8_t *smbios_tables, *smbios_anchor;
+     size_t smbios_tables_len, smbios_anchor_len;
+     struct smbios_phys_mem_area mem_array;
+-    const char *product = "QEMU Virtual Machine";
++    const char *product = "ASUS Real Machine";
+ 
+     if (kvm_enabled()) {
+-        product = "KVM Virtual Machine";
++        product = "ASUS Real Machine";
+     }
+ 
+-    smbios_set_defaults("QEMU", product, mc->name);
++    smbios_set_defaults("ASUS", product, mc->name);
+ 
+     /* build the array of physical mem area from base_memmap */
+     mem_array.address = vms->memmap[VIRT_MEM].base;
+diff --git a/hw/audio/hda-codec.c b/hw/audio/hda-codec.c
+index e90c9de046..841db1dedd 100644
+--- a/hw/audio/hda-codec.c
++++ b/hw/audio/hda-codec.c
+@@ -118,7 +118,7 @@ static void hda_codec_parse_fmt(uint32_t format, struct audsettings *as)
+ 
+ /* some defines */
+ 
+-#define QEMU_HDA_ID_VENDOR  0x1af4
++#define QEMU_HDA_ID_VENDOR  0x8086
+ #define QEMU_HDA_PCM_FORMATS (AC_SUPPCM_BITS_16 |       \
+                               0x1fc /* 16 -> 96 kHz */)
+ #define QEMU_HDA_AMP_NONE    (0)
+diff --git a/hw/audio/intel-hda.c b/hw/audio/intel-hda.c
+index 758e130c93..0ac49829de 100644
+--- a/hw/audio/intel-hda.c
++++ b/hw/audio/intel-hda.c
+@@ -1250,10 +1250,12 @@ static void intel_hda_class_init_ich9(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+ 
+-    k->device_id = 0x293e;
+-    k->revision = 3;
++    k->device_id = PCI_DEVICE_ID_INTEL_200_SERIES_HDA;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
++    k->revision = 0;
+     set_bit(DEVICE_CATEGORY_SOUND, dc->categories);
+-    dc->desc = "Intel HD Audio Controller (ich9)";
++    dc->desc = "Intel 200 Series HD Audio Controller";
+ }
+ 
+ static const TypeInfo intel_hda_info = {
+diff --git a/hw/char/escc.c b/hw/char/escc.c
+index afe4ca483e..08dd6b21b6 100644
+--- a/hw/char/escc.c
++++ b/hw/char/escc.c
+@@ -1037,7 +1037,7 @@ static void sunmouse_sync(DeviceState *dev)
+ }
+ 
+ static const QemuInputHandler sunmouse_handler = {
+-    .name  = "QEMU Sun Mouse",
++    .name  = "ASUS Sun Mouse",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_REL,
+     .event = sunmouse_handle_event,
+     .sync  = sunmouse_sync,
+diff --git a/hw/display/bochs-display.c b/hw/display/bochs-display.c
+index ad2821c974..7b21ef4f5a 100644
+--- a/hw/display/bochs-display.c
++++ b/hw/display/bochs-display.c
+@@ -282,9 +282,9 @@ static void bochs_display_realize(PCIDevice *dev, Error **errp)
+     memory_region_init_ram(&s->vram, obj, "bochs-display-vram", s->vgamem,
+                            &error_fatal);
+     memory_region_init_io(&s->vbe, obj, &bochs_display_vbe_ops, s,
+-                          "bochs dispi interface", PCI_VGA_BOCHS_SIZE);
++                          "display interface", PCI_VGA_BOCHS_SIZE);
+     memory_region_init_io(&s->qext, obj, &bochs_display_qext_ops, s,
+-                          "qemu extended regs", PCI_VGA_QEXT_SIZE);
++                          "display extended regs", PCI_VGA_QEXT_SIZE);
+ 
+     memory_region_init_io(&s->mmio, obj, &unassigned_io_ops, NULL,
+                           "bochs-display-mmio", PCI_VGA_MMIO_SIZE);
+diff --git a/hw/display/edid-generate.c b/hw/display/edid-generate.c
+index 2cb819675e..9457165040 100644
+--- a/hw/display/edid-generate.c
++++ b/hw/display/edid-generate.c
+@@ -394,10 +394,10 @@ void qemu_edid_generate(uint8_t *edid, size_t size,
+     /* =============== set defaults  =============== */
+ 
+     if (!info->vendor || strlen(info->vendor) != 3) {
+-        info->vendor = "RHT";
++        info->vendor = "DEL";
+     }
+     if (!info->name) {
+-        info->name = "QEMU Monitor";
++        info->name = "DEL Monitor";
+     }
+     if (!info->prefx) {
+         info->prefx = 1280;
+@@ -449,7 +449,7 @@ void qemu_edid_generate(uint8_t *edid, size_t size,
+     uint16_t vendor_id = ((((info->vendor[0] - '@') & 0x1f) << 10) |
+                           (((info->vendor[1] - '@') & 0x1f) <<  5) |
+                           (((info->vendor[2] - '@') & 0x1f) <<  0));
+-    uint16_t model_nr = 0x1234;
++    uint16_t model_nr = 0xA05F;
+     uint32_t serial_nr = info->serial ? atoi(info->serial) : 0;
+     stw_be_p(edid +  8, vendor_id);
+     stw_le_p(edid + 10, model_nr);
+diff --git a/hw/display/vga-pci.c b/hw/display/vga-pci.c
+index b81f7fd2d0..3722300006 100644
+--- a/hw/display/vga-pci.c
++++ b/hw/display/vga-pci.c
+@@ -215,13 +215,13 @@ void pci_std_vga_mmio_region_init(VGACommonState *s,
+                                 &subs[0]);
+ 
+     memory_region_init_io(&subs[1], owner, &pci_vga_bochs_ops, s,
+-                          "bochs dispi interface", PCI_VGA_BOCHS_SIZE);
++                          "display interface", PCI_VGA_BOCHS_SIZE);
+     memory_region_add_subregion(parent, PCI_VGA_BOCHS_OFFSET,
+                                 &subs[1]);
+ 
+     if (qext) {
+         memory_region_init_io(&subs[2], owner, &pci_vga_qext_ops, s,
+-                              "qemu extended regs", PCI_VGA_QEXT_SIZE);
++                              "display extended regs", PCI_VGA_QEXT_SIZE);
+         memory_region_add_subregion(parent, PCI_VGA_QEXT_OFFSET,
+                                     &subs[2]);
+     }
+diff --git a/hw/i2c/smbus_ich9.c b/hw/i2c/smbus_ich9.c
+index 956c9b59bb..38a54c3caa 100644
+--- a/hw/i2c/smbus_ich9.c
++++ b/hw/i2c/smbus_ich9.c
+@@ -125,7 +125,9 @@ static void ich9_smb_class_init(ObjectClass *klass, const void *data)
+     AcpiDevAmlIfClass *adevc = ACPI_DEV_AML_IF_CLASS(klass);
+ 
+     k->vendor_id = PCI_VENDOR_ID_INTEL;
+-    k->device_id = PCI_DEVICE_ID_INTEL_ICH9_6;
++    k->device_id = PCI_DEVICE_ID_INTEL_200_SERIES_SMBUS;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
+     k->revision = ICH9_A2_SMB_REVISION;
+     k->class_id = PCI_CLASS_SERIAL_SMBUS;
+     dc->vmsd = &vmstate_ich9_smbus;
+diff --git a/hw/i386/acpi-build.c b/hw/i386/acpi-build.c
+index 9446a9f862..4e0f6b383c 100644
+--- a/hw/i386/acpi-build.c
++++ b/hw/i386/acpi-build.c
+@@ -1623,32 +1623,6 @@ build_dmar_q35(GArray *table_data, BIOSLinker *linker, const char *oem_id,
+     acpi_table_end(linker, &table);
+ }
+ 
+-/*
+- * Windows ACPI Emulated Devices Table
+- * (Version 1.0 - April 6, 2009)
+- * Spec: http://download.microsoft.com/download/7/E/7/7E7662CF-CBEA-470B-A97E-CE7CE0D98DC2/WAET.docx
+- *
+- * Helpful to speedup Windows guests and ignored by others.
+- */
+-static void
+-build_waet(GArray *table_data, BIOSLinker *linker, const char *oem_id,
+-           const char *oem_table_id)
+-{
+-    AcpiTable table = { .sig = "WAET", .rev = 1, .oem_id = oem_id,
+-                        .oem_table_id = oem_table_id };
+-
+-    acpi_table_begin(&table, table_data);
+-    /*
+-     * Set "ACPI PM timer good" flag.
+-     *
+-     * Tells Windows guests that our ACPI PM timer is reliable in the
+-     * sense that guest can read it only once to obtain a reliable value.
+-     * Which avoids costly VMExits caused by guest re-reading it unnecessarily.
+-     */
+-    build_append_int_noprefix(table_data, 1 << 1 /* ACPI PM timer good */, 4);
+-    acpi_table_end(linker, &table);
+-}
+-
+ /*
+  *   IVRS table as specified in AMD IOMMU Specification v2.62, Section 5.2
+  *   accessible here http://support.amd.com/TechDocs/48882_IOMMU.pdf
+@@ -2077,7 +2051,7 @@ void acpi_build(AcpiBuildTables *tables, MachineState *machine)
+     }
+ 
+     acpi_add_table(table_offsets, tables_blob);
+-    build_waet(tables_blob, tables->linker, x86ms->oem_id, x86ms->oem_table_id);
++    /* WAET explicitly advertises emulated-device behavior to Windows guests. */
+ 
+     /* Add tables supplied by user (if any) */
+     for (u = acpi_table_first(); u; u = acpi_table_next(u)) {
+diff --git a/hw/i386/fw_cfg.c b/hw/i386/fw_cfg.c
+index 5c0bcd5f8a..1ab654c6d8 100644
+--- a/hw/i386/fw_cfg.c
++++ b/hw/i386/fw_cfg.c
+@@ -215,6 +215,8 @@ void fw_cfg_build_feature_control(MachineState *ms, FWCfgState *fw_cfg)
+ #ifdef CONFIG_ACPI
+ void fw_cfg_add_acpi_dsdt(Aml *scope, FWCfgState *fw_cfg)
+ {
++    return;
++
+     /*
+      * when using port i/o, the 8-bit data register *always* overlaps
+      * with half of the 16-bit control register. Hence, the total size
+diff --git a/hw/i386/pc_piix.c b/hw/i386/pc_piix.c
+index 7b3611e973..f1b90be4ba 100644
+--- a/hw/i386/pc_piix.c
++++ b/hw/i386/pc_piix.c
+@@ -303,8 +303,10 @@ static void pc_init1(MachineState *machine, const char *pci_type)
+ 
+         qdev_connect_gpio_out_named(DEVICE(piix4_pm), "smi-irq", 0, smi_irq);
+         pcms->smbus = I2C_BUS(qdev_get_child_bus(DEVICE(piix4_pm), "i2c"));
+-        /* TODO: Populate SPD eeprom data.  */
+-        smbus_eeprom_init(pcms->smbus, 8, NULL, 0);
++        /*
++         * Do not publish blank SPD EEPROMs. Empty DIMM EEPROMs are a stable
++         * VM marker, and the existing helper does not model modern DDR4 SPD.
++         */
+ 
+         object_property_add_link(OBJECT(machine), PC_MACHINE_ACPI_DEVICE_PROP,
+                                  TYPE_HOTPLUG_HANDLER,
+diff --git a/hw/ide/ahci-internal.h b/hw/ide/ahci-internal.h
+index a318f36811..0b48ba99a2 100644
+--- a/hw/ide/ahci-internal.h
++++ b/hw/ide/ahci-internal.h
+@@ -200,6 +200,7 @@ enum AHCIPortIRQ {
+ 
+ #define SATA_SCR_SSTATUS_SPD_NODEV        0x00
+ #define SATA_SCR_SSTATUS_SPD_GEN1         0x10
++#define SATA_SCR_SSTATUS_SPD_GEN3         0x30
+ 
+ #define SATA_SCR_SSTATUS_IPM_NODEV        0x000
+ #define SATA_SCR_SSTATUS_IPM_ACTIVE       0X100
+@@ -227,7 +228,9 @@ enum AHCIPortIRQ {
+ #define AHCI_NUM_COMMAND_SLOTS             31
+ #define AHCI_SUPPORTED_SPEED               20
+ #define AHCI_SUPPORTED_SPEED_GEN1          1
++#define AHCI_SUPPORTED_SPEED_GEN3          3
+ #define AHCI_VERSION_1_0                   0x10000
++#define AHCI_VERSION_1_3_1                 0x10301
+ 
+ #define AHCI_PROGMODE_MAJOR_REV_1          1
+ 
+diff --git a/hw/ide/ahci.c b/hw/ide/ahci.c
+index 14bc66fb7f..76e2e952d3 100644
+--- a/hw/ide/ahci.c
++++ b/hw/ide/ahci.c
+@@ -145,7 +145,7 @@ static uint32_t ahci_port_read(AHCIState *s, int port, int offset)
+     case AHCI_PORT_REG_SCR_STAT:
+         if (s->dev[port].port.ifs[0].blk) {
+             val = SATA_SCR_SSTATUS_DET_DEV_PRESENT_PHY_UP |
+-                  SATA_SCR_SSTATUS_SPD_GEN1 | SATA_SCR_SSTATUS_IPM_ACTIVE;
++                  SATA_SCR_SSTATUS_SPD_GEN3 | SATA_SCR_SSTATUS_IPM_ACTIVE;
+         } else {
+             val = SATA_SCR_SSTATUS_DET_NODEV;
+         }
+@@ -547,12 +547,12 @@ static void ahci_reg_init(AHCIState *s)
+ 
+     s->control_regs.cap = (s->ports - 1) |
+                           (AHCI_NUM_COMMAND_SLOTS << 8) |
+-                          (AHCI_SUPPORTED_SPEED_GEN1 << AHCI_SUPPORTED_SPEED) |
++                          (AHCI_SUPPORTED_SPEED_GEN3 << AHCI_SUPPORTED_SPEED) |
+                           HOST_CAP_NCQ | HOST_CAP_AHCI | HOST_CAP_64;
+ 
+     s->control_regs.impl = (1 << s->ports) - 1;
+ 
+-    s->control_regs.version = AHCI_VERSION_1_0;
++    s->control_regs.version = AHCI_VERSION_1_3_1;
+ 
+     for (i = 0; i < s->ports; i++) {
+         s->dev[i].port_state = STATE_RUN;
+diff --git a/hw/ide/atapi.c b/hw/ide/atapi.c
+index a42b748521..a07134b506 100644
+--- a/hw/ide/atapi.c
++++ b/hw/ide/atapi.c
+@@ -798,8 +798,8 @@ static void cmd_inquiry(IDEState *s, uint8_t *buf)
+         buf[5] = 0;    /* reserved */
+         buf[6] = 0;    /* reserved */
+         buf[7] = 0;    /* reserved */
+-        padstr8(buf + 8, 8, "QEMU");
+-        padstr8(buf + 16, 16, "QEMU DVD-ROM");
++        padstr8(buf + 8, 8, "MATSHITA");
++        padstr8(buf + 16, 16, "DVD-RAM UJ8E2");
+         padstr8(buf + 32, 4, s->version);
+         idx = 36;
+     }
+diff --git a/hw/ide/core.c b/hw/ide/core.c
+index 8c380abf7c..cef8285e2c 100644
+--- a/hw/ide/core.c
++++ b/hw/ide/core.c
+@@ -2646,13 +2646,13 @@ int ide_init_drive(IDEState *s, IDEDevice *dev, IDEDriveKind kind, Error **errp)
+     } else {
+         switch (kind) {
+         case IDE_CD:
+-            strcpy(s->drive_model_str, "QEMU DVD-ROM");
++            strcpy(s->drive_model_str, "DVD-RAM UJ8E2");
+             break;
+         case IDE_CFATA:
+-            strcpy(s->drive_model_str, "QEMU MICRODRIVE");
++            strcpy(s->drive_model_str, "CompactFlash");
+             break;
+         default:
+-            strcpy(s->drive_model_str, "QEMU HARDDISK");
++            strcpy(s->drive_model_str, "SC300 512GB");
+             break;
+         }
+     }
+diff --git a/hw/ide/ich.c b/hw/ide/ich.c
+index b00987f08d..dc39441d1f 100644
+--- a/hw/ide/ich.c
++++ b/hw/ide/ich.c
+@@ -184,7 +184,9 @@ static void ich_ahci_class_init(ObjectClass *klass, const void *data)
+     k->realize = pci_ich9_ahci_realize;
+     k->exit = pci_ich9_uninit;
+     k->vendor_id = PCI_VENDOR_ID_INTEL;
+-    k->device_id = PCI_DEVICE_ID_INTEL_82801IR;
++    k->device_id = PCI_DEVICE_ID_INTEL_200_SERIES_SATA;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
+     k->revision = 0x02;
+     k->class_id = PCI_CLASS_STORAGE_SATA;
+     dc->vmsd = &vmstate_ich9_ahci;
+diff --git a/hw/input/adb-kbd.c b/hw/input/adb-kbd.c
+index 507557deec..caf592432b 100644
+--- a/hw/input/adb-kbd.c
++++ b/hw/input/adb-kbd.c
+@@ -1,5 +1,5 @@
+ /*
+- * QEMU ADB keyboard support
++ * ASUS ADB Keyboard support
+  *
+  * Copyright (c) 2004 Fabrice Bellard
+  *
+@@ -356,7 +356,7 @@ static void adb_kbd_reset(DeviceState *dev)
+ }
+ 
+ static const QemuInputHandler adb_keyboard_handler = {
+-    .name  = "QEMU ADB Keyboard",
++    .name  = "ASUS ADB Keyboard",
+     .mask  = INPUT_EVENT_MASK_KEY,
+     .event = adb_keyboard_event,
+ };
+diff --git a/hw/input/adb-mouse.c b/hw/input/adb-mouse.c
+index 373ef3f953..e9bfa43941 100644
+--- a/hw/input/adb-mouse.c
++++ b/hw/input/adb-mouse.c
+@@ -1,5 +1,5 @@
+ /*
+- * QEMU ADB mouse support
++ * ASUS ADB Mouse support
+  *
+  * Copyright (c) 2004 Fabrice Bellard
+  *
+@@ -94,7 +94,7 @@ static void adb_mouse_handle_event(DeviceState *dev, QemuConsole *src,
+ }
+ 
+ static const QemuInputHandler adb_mouse_handler = {
+-    .name  = "QEMU ADB Mouse",
++    .name  = "ASUS ADB Mouse",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_REL,
+     .event = adb_mouse_handle_event,
+     /*
+diff --git a/hw/input/hid.c b/hw/input/hid.c
+index de24cd0ef0..8a7239e41a 100644
+--- a/hw/input/hid.c
++++ b/hw/input/hid.c
+@@ -512,20 +512,20 @@ void hid_free(HIDState *hs)
+ }
+ 
+ static const QemuInputHandler hid_keyboard_handler = {
+-    .name  = "QEMU HID Keyboard",
++    .name  = "ASUS HID Keyboard",
+     .mask  = INPUT_EVENT_MASK_KEY,
+     .event = hid_keyboard_event,
+ };
+ 
+ static const QemuInputHandler hid_mouse_handler = {
+-    .name  = "QEMU HID Mouse",
++    .name  = "ASUS HID Mouse",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_REL,
+     .event = hid_pointer_event,
+     .sync  = hid_pointer_sync,
+ };
+ 
+ static const QemuInputHandler hid_tablet_handler = {
+-    .name  = "QEMU HID Tablet",
++    .name  = "ASUS HID Tablet",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_ABS,
+     .event = hid_pointer_event,
+     .sync  = hid_pointer_sync,
+diff --git a/hw/input/ps2.c b/hw/input/ps2.c
+index 7f7b1fce2e..bd695622ee 100644
+--- a/hw/input/ps2.c
++++ b/hw/input/ps2.c
+@@ -1,5 +1,5 @@
+ /*
+- * QEMU PS/2 keyboard/mouse emulation
++ * ASUS PS/2 Keyboard/mouse emulation
+  *
+  * Copyright (c) 2003 Fabrice Bellard
+  *
+@@ -1232,7 +1232,7 @@ static const VMStateDescription vmstate_ps2_mouse = {
+ };
+ 
+ static const QemuInputHandler ps2_keyboard_handler = {
+-    .name  = "QEMU PS/2 Keyboard",
++    .name  = "ASUS PS/2 Keyboard",
+     .mask  = INPUT_EVENT_MASK_KEY,
+     .event = ps2_keyboard_event,
+ };
+@@ -1243,7 +1243,7 @@ static void ps2_kbd_realize(DeviceState *dev, Error **errp)
+ }
+ 
+ static const QemuInputHandler ps2_mouse_handler = {
+-    .name  = "QEMU PS/2 Mouse",
++    .name  = "ASUS PS/2 Mouse",
+     .mask  = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_REL,
+     .event = ps2_mouse_event,
+     .sync  = ps2_mouse_sync,
+diff --git a/hw/input/virtio-input-hid.c b/hw/input/virtio-input-hid.c
+index d986c3c16e..9b79d8c342 100644
+--- a/hw/input/virtio-input-hid.c
++++ b/hw/input/virtio-input-hid.c
+@@ -16,10 +16,10 @@
+ 
+ #include "standard-headers/linux/input.h"
+ 
+-#define VIRTIO_ID_NAME_KEYBOARD     "QEMU Virtio Keyboard"
+-#define VIRTIO_ID_NAME_MOUSE        "QEMU Virtio Mouse"
+-#define VIRTIO_ID_NAME_TABLET       "QEMU Virtio Tablet"
+-#define VIRTIO_ID_NAME_MULTITOUCH   "QEMU Virtio MultiTouch"
++#define VIRTIO_ID_NAME_KEYBOARD     "ASUS Keyboard"
++#define VIRTIO_ID_NAME_MOUSE        "ASUS Mouse"
++#define VIRTIO_ID_NAME_TABLET       "ASUS Tablet"
++#define VIRTIO_ID_NAME_MULTITOUCH   "ASUS MultiTouch"
+ 
+ /* ----------------------------------------------------------------- */
+ 
+@@ -281,7 +281,7 @@ static struct virtio_input_config virtio_keyboard_config[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0001),
+             .version = const_le16(0x0001),
+         },
+@@ -338,7 +338,7 @@ static struct virtio_input_config virtio_mouse_config_v1[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0002),
+             .version = const_le16(0x0001),
+         },
+@@ -363,7 +363,7 @@ static struct virtio_input_config virtio_mouse_config_v2[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0002),
+             .version = const_le16(0x0002),
+         },
+@@ -431,7 +431,7 @@ static struct virtio_input_config virtio_tablet_config_v1[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0003),
+             .version = const_le16(0x0001),
+         },
+@@ -468,7 +468,7 @@ static struct virtio_input_config virtio_tablet_config_v2[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0003),
+             .version = const_le16(0x0002),
+         },
+@@ -555,7 +555,7 @@ static struct virtio_input_config virtio_multitouch_config[] = {
+         .size      = sizeof(struct virtio_input_devids),
+         .u.ids     = {
+             .bustype = const_le16(BUS_VIRTUAL),
+-            .vendor  = const_le16(0x0627), /* same we use for usb hid devices */
++            .vendor  = const_le16(0x0b05), /* same we use for usb hid devices */
+             .product = const_le16(0x0003),
+             .version = const_le16(0x0001),
+         },
+diff --git a/hw/intc/apic_common.c b/hw/intc/apic_common.c
+index ec9e978b0b..7cfe0911d7 100644
+--- a/hw/intc/apic_common.c
++++ b/hw/intc/apic_common.c
+@@ -394,7 +394,7 @@ static const VMStateDescription vmstate_apic_common = {
+ static const Property apic_properties_common[] = {
+     DEFINE_PROP_UINT8("version", APICCommonState, version, 0x14),
+     DEFINE_PROP_BIT("vapic", APICCommonState, vapic_control, VAPIC_ENABLE_BIT,
+-                    true),
++                    false),
+     DEFINE_PROP_BOOL("legacy-instance-id", APICCommonState, legacy_instance_id,
+                      false),
+ };
+diff --git a/hw/isa/lpc_ich9.c b/hw/isa/lpc_ich9.c
+index c9cb8f7779..a09d6b0053 100644
+--- a/hw/isa/lpc_ich9.c
++++ b/hw/isa/lpc_ich9.c
+@@ -895,7 +895,9 @@ static void ich9_lpc_class_init(ObjectClass *klass, const void *data)
+     k->config_write = ich9_lpc_config_write;
+     dc->desc = "ICH9 LPC bridge";
+     k->vendor_id = PCI_VENDOR_ID_INTEL;
+-    k->device_id = PCI_DEVICE_ID_INTEL_ICH9_8;
++    k->device_id = PCI_DEVICE_ID_INTEL_200_SERIES_LPC;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
+     k->revision = ICH9_A2_LPC_REVISION;
+     k->class_id = PCI_CLASS_BRIDGE_ISA;
+     /*
+diff --git a/hw/loongarch/virt.c b/hw/loongarch/virt.c
+index b59645be54..e127f26664 100644
+--- a/hw/loongarch/virt.c
++++ b/hw/loongarch/virt.c
+@@ -156,17 +156,17 @@ static void virt_build_smbios(LoongArchVirtMachineState *lvms)
+     MachineClass *mc = MACHINE_GET_CLASS(lvms);
+     uint8_t *smbios_tables, *smbios_anchor;
+     size_t smbios_tables_len, smbios_anchor_len;
+-    const char *product = "QEMU Virtual Machine";
++    const char *product = "ASUS Real Machine";
+ 
+     if (!lvms->fw_cfg) {
+         return;
+     }
+ 
+     if (kvm_enabled()) {
+-        product = "KVM Virtual Machine";
++        product = "ASUS Real Machine";
+     }
+ 
+-    smbios_set_defaults("QEMU", product, mc->name);
++    smbios_set_defaults("ASUS", product, mc->name);
+ 
+     smbios_get_tables(ms, SMBIOS_ENTRY_POINT_TYPE_64,
+                       NULL, 0,
+diff --git a/hw/m68k/virt.c b/hw/m68k/virt.c
+index 3f65d91556..146f053bf2 100644
+--- a/hw/m68k/virt.c
++++ b/hw/m68k/virt.c
+@@ -313,7 +313,7 @@ static void virt_init(MachineState *machine)
+ static void virt_machine_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+-    mc->desc = "QEMU M68K Virtual Machine";
++    mc->desc = "ASUS M68K Real Machine";
+     mc->init = virt_init;
+     mc->default_cpu_type = M68K_CPU_TYPE_NAME("m68040");
+     mc->max_cpus = 1;
+diff --git a/hw/misc/pvpanic-isa.c b/hw/misc/pvpanic-isa.c
+index f7b421c713..80ef69b006 100644
+--- a/hw/misc/pvpanic-isa.c
++++ b/hw/misc/pvpanic-isa.c
+@@ -69,7 +69,7 @@ static void build_pvpanic_isa_aml(AcpiDevAmlIf *adev, Aml *scope)
+     PVPanicISAState *s = PVPANIC_ISA_DEVICE(adev);
+     Aml *dev = aml_device("PEVT");
+ 
+-    aml_append(dev, aml_name_decl("_HID", aml_string("QEMU0001")));
++    aml_append(dev, aml_name_decl("_HID", aml_string("ASUS0001")));
+ 
+     crs = aml_resource_template();
+     aml_append(crs,
+diff --git a/hw/net/rtl8139.c b/hw/net/rtl8139.c
+index 324fb932aa..7bed90a8b6 100644
+--- a/hw/net/rtl8139.c
++++ b/hw/net/rtl8139.c
+@@ -3425,6 +3425,8 @@ static void rtl8139_class_init(ObjectClass *klass, const void *data)
+     k->romfile = "efi-rtl8139.rom";
+     k->vendor_id = PCI_VENDOR_ID_REALTEK;
+     k->device_id = PCI_DEVICE_ID_REALTEK_8139;
++    k->subsystem_vendor_id = PCI_VENDOR_ID_REALTEK;
++    k->subsystem_id = PCI_DEVICE_ID_REALTEK_8139;
+     k->revision = RTL8139_PCI_REVID; /* >=0x20 is for 8139C+ */
+     k->class_id = PCI_CLASS_NETWORK_ETHERNET;
+     device_class_set_legacy_reset(dc, rtl8139_reset);
+diff --git a/hw/nvme/ctrl.c b/hw/nvme/ctrl.c
+index cc4593cd42..b5c6b13d13 100644
+--- a/hw/nvme/ctrl.c
++++ b/hw/nvme/ctrl.c
+@@ -74,7 +74,7 @@
+  * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  * - `nqn`
+  *   This parameter provides the `<nqn_id>` part of the string
+- *   `nqn.2019-08.org.qemu:<nqn_id>` which will be reported in the SUBNQN field
++ *   `nqn.2019-08.com.asus:<nqn_id>` which will be reported in the SUBNQN field
+  *   of subsystem controllers. Note that `<nqn_id>` should be unique per
+  *   subsystem, but this is not enforced by QEMU. If not specified, it will
+  *   default to the value of the `id` parameter (`<subsys_id>`).
+@@ -9072,7 +9072,7 @@ static void nvme_init_subnqn(NvmeCtrl *n)
+ 
+     if (!subsys) {
+         snprintf((char *)id->subnqn, sizeof(id->subnqn),
+-                 "nqn.2019-08.org.qemu:%s", n->params.serial);
++                 "nqn.2019-08.com.asus:%s", n->params.serial);
+     } else {
+         pstrcpy((char *)id->subnqn, sizeof(id->subnqn), (char*)subsys->subnqn);
+     }
+@@ -9094,8 +9094,8 @@ static void nvme_init_ctrl(NvmeCtrl *n, PCIDevice *pci_dev)
+ 
+     id->vid = cpu_to_le16(pci_get_word(pci_conf + PCI_VENDOR_ID));
+     id->ssvid = cpu_to_le16(pci_get_word(pci_conf + PCI_SUBSYSTEM_VENDOR_ID));
+-    strpadcpy((char *)id->mn, sizeof(id->mn), "QEMU NVMe Ctrl", ' ');
+-    strpadcpy((char *)id->fr, sizeof(id->fr), QEMU_VERSION, ' ');
++    strpadcpy((char *)id->mn, sizeof(id->mn), "Samsung SSD 980", ' ');
++    strpadcpy((char *)id->fr, sizeof(id->fr), "1.0", ' ');
+     strpadcpy((char *)id->sn, sizeof(id->sn), n->params.serial, ' ');
+ 
+     id->cntlid = cpu_to_le16(n->cntlid);
+diff --git a/hw/nvme/subsys.c b/hw/nvme/subsys.c
+index 777e1c620f..f2a7c8c244 100644
+--- a/hw/nvme/subsys.c
++++ b/hw/nvme/subsys.c
+@@ -191,7 +191,7 @@ static bool nvme_subsys_setup(NvmeSubsystem *subsys, Error **errp)
+         subsys->params.nqn : subsys->parent_obj.id;
+ 
+     snprintf((char *)subsys->subnqn, sizeof(subsys->subnqn),
+-             "nqn.2019-08.org.qemu:%s", nqn);
++             "nqn.2019-08.com.asus:%s", nqn);
+ 
+     if (subsys->params.fdp.enabled && !nvme_subsys_setup_fdp(subsys, errp)) {
+         return false;
+diff --git a/hw/nvram/fw_cfg-acpi.c b/hw/nvram/fw_cfg-acpi.c
+index 2e6ef89b98..92c21b527f 100644
+--- a/hw/nvram/fw_cfg-acpi.c
++++ b/hw/nvram/fw_cfg-acpi.c
+@@ -10,6 +10,8 @@
+ 
+ void fw_cfg_acpi_dsdt_add(Aml *scope, const MemMapEntry *fw_cfg_memmap)
+ {
++    return;
++
+     Aml *dev = aml_device("FWCF");
+     aml_append(dev, aml_name_decl("_HID", aml_string("QEMU0002")));
+     /* device present, functioning, decoding, not shown in UI */
+diff --git a/hw/nvram/fw_cfg.c b/hw/nvram/fw_cfg.c
+index aa24050493..0778c9beb7 100644
+--- a/hw/nvram/fw_cfg.c
++++ b/hw/nvram/fw_cfg.c
+@@ -266,6 +266,36 @@ static inline uint32_t fw_cfg_max_entry(const FWCfgState *s)
+     return FW_CFG_FILE_FIRST + fw_cfg_file_slots(s);
+ }
+ 
++static bool fw_cfg_entry_matches_key(uint16_t entry, uint16_t key)
++{
++    return !(entry & FW_CFG_ARCH_LOCAL) &&
++           ((entry & FW_CFG_ENTRY_MASK) == key);
++}
++
++static bool fw_cfg_current_entry_matches_key(FWCfgState *s, uint16_t key)
++{
++    return fw_cfg_entry_matches_key(s->cur_entry, key);
++}
++
++static bool fw_cfg_should_mask_current_signature(FWCfgState *s)
++{
++    return s->signature_masked &&
++           fw_cfg_current_entry_matches_key(s, FW_CFG_SIGNATURE);
++}
++
++static void fw_cfg_mask_signature_after_acpi_read(FWCfgState *s,
++                                                  FWCfgEntry *e)
++{
++    if (s->signature_masked || !s->acpi_tables_key_valid || !e) {
++        return;
++    }
++
++    if (fw_cfg_current_entry_matches_key(s, s->acpi_tables_key) &&
++        s->cur_offset >= e->len) {
++        s->signature_masked = true;
++    }
++}
++
+ static int fw_cfg_select(FWCfgState *s, uint16_t key)
+ {
+     int arch, ret;
+@@ -299,6 +329,13 @@ static uint64_t fw_cfg_data_read(void *opaque, hwaddr addr, unsigned size)
+     uint64_t value = 0;
+ 
+     assert(size > 0 && size <= sizeof(value));
++    if (e && e->data && fw_cfg_should_mask_current_signature(s) &&
++        s->cur_offset < e->len) {
++        s->cur_offset += MIN(size, e->len - s->cur_offset);
++        trace_fw_cfg_read(s, 0);
++        return 0;
++    }
++
+     if (s->cur_entry != FW_CFG_INVALID && e->data && s->cur_offset < e->len) {
+         /* The least significant 'size' bytes of the return value are
+          * expected to contain a string preserving portion of the item
+@@ -316,6 +353,8 @@ static uint64_t fw_cfg_data_read(void *opaque, hwaddr addr, unsigned size)
+         value <<= 8 * size;
+     }
+ 
++    fw_cfg_mask_signature_after_acpi_read(s, e);
++
+     trace_fw_cfg_read(s, value);
+     return value;
+ }
+@@ -406,9 +445,14 @@ static void fw_cfg_dma_transfer(FWCfgState *s)
+              * tested before.
+              */
+             if (read) {
+-                if (dma_memory_write(s->dma_as, dma.address,
+-                                     &e->data[s->cur_offset], len,
+-                                     MEMTXATTRS_UNSPECIFIED)) {
++                if (fw_cfg_should_mask_current_signature(s)) {
++                    if (dma_memory_set(s->dma_as, dma.address, 0, len,
++                                       MEMTXATTRS_UNSPECIFIED)) {
++                        dma.control |= FW_CFG_DMA_CTL_ERROR;
++                    }
++                } else if (dma_memory_write(s->dma_as, dma.address,
++                                            &e->data[s->cur_offset], len,
++                                            MEMTXATTRS_UNSPECIFIED)) {
+                     dma.control |= FW_CFG_DMA_CTL_ERROR;
+                 }
+             }
+@@ -425,6 +469,9 @@ static void fw_cfg_dma_transfer(FWCfgState *s)
+             }
+ 
+             s->cur_offset += len;
++            if (read) {
++                fw_cfg_mask_signature_after_acpi_read(s, e);
++            }
+         }
+ 
+         dma.address += len;
+@@ -441,8 +488,11 @@ static void fw_cfg_dma_transfer(FWCfgState *s)
+ static uint64_t fw_cfg_dma_mem_read(void *opaque, hwaddr addr,
+                                     unsigned size)
+ {
++    FWCfgState *s = opaque;
++    uint64_t signature = s->signature_masked ? 0 : FW_CFG_DMA_SIGNATURE;
++
+     /* Return a signature value (and handle various read sizes) */
+-    return extract64(FW_CFG_DMA_SIGNATURE, (8 - addr - size) * 8, size * 8);
++    return extract64(signature, (8 - addr - size) * 8, size * 8);
+ }
+ 
+ static void fw_cfg_dma_mem_write(void *opaque, hwaddr addr,
+@@ -556,6 +606,8 @@ static void fw_cfg_reset(DeviceState *d)
+ {
+     FWCfgState *s = FW_CFG(d);
+ 
++    s->signature_masked = false;
++
+     /* we never register a read callback for FW_CFG_SIGNATURE */
+     fw_cfg_select(s, FW_CFG_SIGNATURE);
+ }
+@@ -678,12 +730,13 @@ static const VMStateDescription vmstate_fw_cfg_acpi_mr = {
+ 
+ static const VMStateDescription vmstate_fw_cfg = {
+     .name = "fw_cfg",
+-    .version_id = 2,
++    .version_id = 3,
+     .minimum_version_id = 1,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT16(cur_entry, FWCfgState),
+         VMSTATE_UINT16_HACK(cur_offset, FWCfgState, is_version_1),
+         VMSTATE_UINT32_V(cur_offset, FWCfgState, 2),
++        VMSTATE_BOOL_V(signature_masked, FWCfgState, 3),
+         VMSTATE_END_OF_LIST()
+     },
+     .subsections = (const VMStateDescription * const []) {
+@@ -834,6 +887,27 @@ static void fw_cfg_acpi_mr_save(FWCfgState *s, const char *filename, size_t len)
+     }
+ }
+ 
++static void fw_cfg_refresh_acpi_tables_key(FWCfgState *s)
++{
++    int i, count;
++
++    s->acpi_tables_key = FW_CFG_INVALID;
++    s->acpi_tables_key_valid = false;
++
++    if (!s->files) {
++        return;
++    }
++
++    count = be32_to_cpu(s->files->count);
++    for (i = 0; i < count; i++) {
++        if (!strcmp(s->files->f[i].name, ACPI_BUILD_TABLE_FILE)) {
++            s->acpi_tables_key = FW_CFG_FILE_FIRST + i;
++            s->acpi_tables_key_valid = true;
++            return;
++        }
++    }
++}
++
+ void fw_cfg_add_file_callback(FWCfgState *s,  const char *filename,
+                               FWCfgCallback select_cb,
+                               FWCfgWriteCallback write_cb,
+@@ -899,6 +973,7 @@ void fw_cfg_add_file_callback(FWCfgState *s,  const char *filename,
+ 
+     s->files->count = cpu_to_be32(count+1);
+     fw_cfg_acpi_mr_save(s, filename, len);
++    fw_cfg_refresh_acpi_tables_key(s);
+ }
+ 
+ void fw_cfg_add_file(FWCfgState *s,  const char *filename,
+@@ -1002,6 +1077,10 @@ static void fw_cfg_common_realize(DeviceState *dev, Error **errp)
+         return;
+     }
+ 
++    s->acpi_tables_key = FW_CFG_INVALID;
++    s->acpi_tables_key_valid = false;
++    s->signature_masked = false;
++
+     fw_cfg_add_bytes(s, FW_CFG_SIGNATURE, (char *)"QEMU", 4);
+     fw_cfg_add_bytes(s, FW_CFG_UUID, &qemu_uuid, 16);
+     fw_cfg_add_i16(s, FW_CFG_NOGRAPHIC, (uint16_t)!machine->enable_graphics);
+diff --git a/hw/pci-bridge/gen_pcie_root_port.c b/hw/pci-bridge/gen_pcie_root_port.c
+index d9078e783b..b12976654a 100644
+--- a/hw/pci-bridge/gen_pcie_root_port.c
++++ b/hw/pci-bridge/gen_pcie_root_port.c
+@@ -14,6 +14,7 @@
+ #include "qapi/error.h"
+ #include "qemu/module.h"
+ #include "hw/pci/msix.h"
++#include "hw/pci/pci_ids.h"
+ #include "hw/pci/pcie_port.h"
+ #include "hw/qdev-properties.h"
+ #include "hw/qdev-properties-system.h"
+@@ -66,6 +67,24 @@ static void gen_rp_interrupts_uninit(PCIDevice *d)
+     msix_uninit_exclusive_bar(d);
+ }
+ 
++static uint16_t gen_rp_device_id(uint8_t port)
++{
++    switch (port) {
++    case 1:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_1;
++    case 2:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_2;
++    case 3:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_3;
++    case 4:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_4;
++    case 5:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_5;
++    default:
++        return PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_1;
++    }
++}
++
+ static bool gen_rp_test_migrate_msix(void *opaque, int version_id)
+ {
+     GenPCIERootPort *rp = opaque;
+@@ -76,6 +95,7 @@ static bool gen_rp_test_migrate_msix(void *opaque, int version_id)
+ static void gen_rp_realize(DeviceState *dev, Error **errp)
+ {
+     PCIDevice *d = PCI_DEVICE(dev);
++    PCIEPort *p = PCIE_PORT(d);
+     PCIESlot *s = PCIE_SLOT(d);
+     GenPCIERootPort *grp = GEN_PCIE_ROOT_PORT(d);
+     PCIERootPortClass *rpc = PCIE_ROOT_PORT_GET_CLASS(d);
+@@ -87,6 +107,9 @@ static void gen_rp_realize(DeviceState *dev, Error **errp)
+         return;
+     }
+ 
++    pci_config_set_vendor_id(d->config, PCI_VENDOR_ID_INTEL);
++    pci_config_set_device_id(d->config, gen_rp_device_id(p->port));
++
+     /*
+      * reserving IO space led to worse issues in 6.1, when this hunk was
+      * introduced. (see commit: 211afe5c69b59). Keep this broken for 6.1
+@@ -153,8 +176,8 @@ static void gen_rp_dev_class_init(ObjectClass *klass, const void *data)
+     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+     PCIERootPortClass *rpc = PCIE_ROOT_PORT_CLASS(klass);
+ 
+-    k->vendor_id = PCI_VENDOR_ID_REDHAT;
+-    k->device_id = PCI_DEVICE_ID_REDHAT_PCIE_RP;
++    k->vendor_id = PCI_VENDOR_ID_INTEL;
++    k->device_id = PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_1;
+     dc->desc = "PCI Express Root Port";
+     dc->vmsd = &vmstate_rp_dev;
+     device_class_set_props(dc, gen_rp_props);
+diff --git a/hw/pci-bridge/pci_bridge_dev.c b/hw/pci-bridge/pci_bridge_dev.c
+index b328e50ab3..960546c383 100644
+--- a/hw/pci-bridge/pci_bridge_dev.c
++++ b/hw/pci-bridge/pci_bridge_dev.c
+@@ -175,7 +175,7 @@ static const Property pci_bridge_dev_properties[] = {
+     DEFINE_PROP_ON_OFF_AUTO(PCI_BRIDGE_DEV_PROP_MSI, PCIBridgeDev, msi,
+                             ON_OFF_AUTO_AUTO),
+     DEFINE_PROP_BIT(PCI_BRIDGE_DEV_PROP_SHPC, PCIBridgeDev, flags,
+-                    PCI_BRIDGE_DEV_F_SHPC_REQ, true),
++                    PCI_BRIDGE_DEV_F_SHPC_REQ, false),
+     DEFINE_PROP_UINT32("bus-reserve", PCIBridgeDev,
+                        res_reserve.bus, -1),
+     DEFINE_PROP_SIZE("io-reserve", PCIBridgeDev,
+@@ -249,8 +249,8 @@ static void pci_bridge_dev_class_init(ObjectClass *klass, const void *data)
+     k->realize = pci_bridge_dev_realize;
+     k->exit = pci_bridge_dev_exitfn;
+     k->config_write = pci_bridge_dev_write_config;
+-    k->vendor_id = PCI_VENDOR_ID_REDHAT;
+-    k->device_id = PCI_DEVICE_ID_REDHAT_BRIDGE;
++    k->vendor_id = PCI_VENDOR_ID_INTEL;
++    k->device_id = PCI_DEVICE_ID_INTEL_82801BA_11;
+     k->class_id = PCI_CLASS_BRIDGE_PCI;
+     dc->desc = "Standard PCI Bridge";
+     device_class_set_legacy_reset(dc, qdev_pci_bridge_dev_reset);
+@@ -285,6 +285,7 @@ static void pci_bridge_dev_seat_class_init(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+ 
++    k->vendor_id = PCI_VENDOR_ID_REDHAT;
+     k->device_id = PCI_DEVICE_ID_REDHAT_BRIDGE_SEAT;
+     dc->desc = "Standard PCI Bridge (multiseat)";
+ }
+diff --git a/hw/pci-bridge/pcie_pci_bridge.c b/hw/pci-bridge/pcie_pci_bridge.c
+index fce292a519..3247ea31bf 100644
+--- a/hw/pci-bridge/pcie_pci_bridge.c
++++ b/hw/pci-bridge/pcie_pci_bridge.c
+@@ -143,8 +143,8 @@ static void pcie_pci_bridge_class_init(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     HotplugHandlerClass *hc = HOTPLUG_HANDLER_CLASS(klass);
+ 
+-    k->vendor_id = PCI_VENDOR_ID_REDHAT;
+-    k->device_id = PCI_DEVICE_ID_REDHAT_PCIE_BRIDGE;
++    k->vendor_id = PCI_VENDOR_ID_INTEL;
++    k->device_id = PCI_DEVICE_ID_INTEL_82801BA_11;
+     k->realize = pcie_pci_bridge_realize;
+     k->exit = pcie_pci_bridge_exit;
+     k->config_write = pcie_pci_bridge_write_config;
+diff --git a/hw/pci-host/gpex.c b/hw/pci-host/gpex.c
+index b806a2286f..bc1c92d5cb 100644
+--- a/hw/pci-host/gpex.c
++++ b/hw/pci-host/gpex.c
+@@ -243,7 +243,7 @@ static void gpex_root_class_init(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+ 
+     set_bit(DEVICE_CATEGORY_BRIDGE, dc->categories);
+-    dc->desc = "QEMU generic PCIe host bridge";
++    dc->desc = "ASUS generic PCIe host bridge";
+     dc->vmsd = &vmstate_gpex_root;
+     k->vendor_id = PCI_VENDOR_ID_REDHAT;
+     k->device_id = PCI_DEVICE_ID_REDHAT_PCIE_HOST;
+diff --git a/hw/pci-host/q35.c b/hw/pci-host/q35.c
+index 946342ba58..b75baa7314 100644
+--- a/hw/pci-host/q35.c
++++ b/hw/pci-host/q35.c
+@@ -678,14 +678,13 @@ static void mch_class_init(ObjectClass *klass, const void *data)
+     dc->vmsd = &vmstate_mch;
+     k->vendor_id = PCI_VENDOR_ID_INTEL;
+     /*
+-     * The 'q35' machine type implements an Intel Series 3 chipset,
+-     * of which there are several variants. The key difference between
+-     * the 82P35 MCH ('p35') and 82Q35 GMCH ('q35') variants is that
+-     * the latter has an integrated graphics adapter. QEMU does not
+-     * implement integrated graphics, so uses the PCI ID for the 82P35
+-     * chipset.
++     * OVMF's q35 platform initialization explicitly recognizes this DID as
++     * INTEL_Q35_MCH_DEVICE_ID. Changing it prevents OVMF from initializing
++     * the board, so keep the firmware-compatible q35 identity here.
+      */
+     k->device_id = PCI_DEVICE_ID_INTEL_P35_MCH;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
+     k->revision = MCH_HOST_BRIDGE_REVISION_DEFAULT;
+     k->class_id = PCI_CLASS_BRIDGE_HOST;
+     /*
+diff --git a/hw/ppc/e500plat.c b/hw/ppc/e500plat.c
+index 4f1d659e72..83e728ad65 100644
+--- a/hw/ppc/e500plat.c
++++ b/hw/ppc/e500plat.c
+@@ -22,7 +22,7 @@
+ 
+ static void e500plat_fixup_devtree(void *fdt)
+ {
+-    const char model[] = "QEMU ppce500";
++    const char model[] = "ASUS ppce500";
+     const char compatible[] = "fsl,qemu-e500";
+ 
+     qemu_fdt_setprop(fdt, "/", "model", model, sizeof(model));
+diff --git a/hw/riscv/virt.c b/hw/riscv/virt.c
+index 17909206c7..978032ab60 100644
+--- a/hw/riscv/virt.c
++++ b/hw/riscv/virt.c
+@@ -1396,13 +1396,13 @@ static void virt_build_smbios(RISCVVirtState *s)
+     uint8_t *smbios_tables, *smbios_anchor;
+     size_t smbios_tables_len, smbios_anchor_len;
+     struct smbios_phys_mem_area mem_array;
+-    const char *product = "QEMU Virtual Machine";
++    const char *product = "ASUS Real Machine";
+ 
+     if (kvm_enabled()) {
+-        product = "KVM Virtual Machine";
++        product = "ASUS Real Machine";
+     }
+ 
+-    smbios_set_defaults("QEMU", product, mc->name);
++    smbios_set_defaults("ASUS", product, mc->name);
+ 
+     if (riscv_is_32bit(&s->soc[0])) {
+         smbios_set_default_processor_family(0x200);
+diff --git a/hw/scsi/megasas.c b/hw/scsi/megasas.c
+index 844643d916..065856ac06 100644
+--- a/hw/scsi/megasas.c
++++ b/hw/scsi/megasas.c
+@@ -48,7 +48,7 @@
+ #define MEGASAS_MAX_SECTORS 0xFFFF      /* No real limit */
+ #define MEGASAS_MAX_ARRAYS 128
+ 
+-#define MEGASAS_HBA_SERIAL "QEMU123456"
++#define MEGASAS_HBA_SERIAL "ASUS123456"
+ #define NAA_LOCALLY_ASSIGNED_ID 0x3ULL
+ #define IEEE_COMPANY_LOCALLY_ASSIGNED 0x525400
+ 
+@@ -782,9 +782,9 @@ static int megasas_ctrl_get_info(MegasasState *s, MegasasCmd *cmd)
+ 
+     memcpy(info.product_name, base_class->product_name, 24);
+     snprintf(info.serial_number, 32, "%s", s->hba_serial);
+-    snprintf(info.package_version, 0x60, "%s-QEMU", qemu_hw_version());
++    snprintf(info.package_version, 0x60, "24.21.0-0124");
+     memcpy(info.image_component[0].name, "APP", 3);
+-    snprintf(info.image_component[0].version, 10, "%s-QEMU",
++    snprintf(info.image_component[0].version, 10, "%s-ASUS",
+              base_class->product_version);
+     memcpy(info.image_component[0].build_date, "Apr  1 2014", 11);
+     memcpy(info.image_component[0].build_time, "12:34:56", 8);
+diff --git a/hw/scsi/mptconfig.c b/hw/scsi/mptconfig.c
+index 19d01f39fa..1298d3b280 100644
+--- a/hw/scsi/mptconfig.c
++++ b/hw/scsi/mptconfig.c
+@@ -189,12 +189,12 @@ static
+ size_t mptsas_config_manufacturing_0(MPTSASState *s, uint8_t **data, int address)
+ {
+     return MPTSAS_CONFIG_PACK(0, MPI_CONFIG_PAGETYPE_MANUFACTURING, 0x00,
+-                              "s16s8s16s16s16",
+-                              "QEMU MPT Fusion",
++                              "s11s4s51s41s91",
++                              "ASUS MPT Fusion",
+                               "2.5",
+-                              "QEMU MPT Fusion",
+-                              "QEMU",
+-                              "0000111122223333");
++                              "ASUS MPT Fusion",
++                              "ASUS",
++                              "1145143919810000");
+ }
+ 
+ static
+@@ -280,7 +280,7 @@ static
+ size_t mptsas_config_io_unit_0(MPTSASState *s, uint8_t **data, int address)
+ {
+     PCIDevice *pci = PCI_DEVICE(s);
+-    uint64_t unique_value = 0x53504D554D4551LL;  /* "QEMUMPTx" */
++    uint64_t unique_value = 0x53504D53555341LL;  /* "ASUSMPSx" */
+ 
+     unique_value |= (uint64_t)pci->devfn << 56;
+     return MPTSAS_CONFIG_PACK(0, MPI_CONFIG_PAGETYPE_IO_UNIT, 0x00,
+diff --git a/hw/scsi/scsi-bus.c b/hw/scsi/scsi-bus.c
+index b9b115deed..a4c0c4a854 100644
+--- a/hw/scsi/scsi-bus.c
++++ b/hw/scsi/scsi-bus.c
+@@ -698,8 +698,8 @@ static bool scsi_target_emulate_inquiry(SCSITargetReq *r)
+         r->buf[3] = 2 | 0x10; /* HiSup, response data format */
+         r->buf[4] = r->len - 5; /* Additional Length = (Len - 1) - 4 */
+         r->buf[7] = 0x10 | (r->req.bus->info->tcq ? 0x02 : 0); /* Sync, TCQ.  */
+-        memcpy(&r->buf[8], "QEMU    ", 8);
+-        memcpy(&r->buf[16], "QEMU TARGET     ", 16);
++        memcpy(&r->buf[8], "ASUS    ", 8);
++        memcpy(&r->buf[16], "ASUS TARGET     ", 16);
+         pstrcpy((char *) &r->buf[32], 4, qemu_hw_version());
+     }
+     return true;
+diff --git a/hw/scsi/scsi-disk.c b/hw/scsi/scsi-disk.c
+index b4782c6248..bb997c8041 100644
+--- a/hw/scsi/scsi-disk.c
++++ b/hw/scsi/scsi-disk.c
+@@ -2544,7 +2544,7 @@ static void scsi_realize(SCSIDevice *dev, Error **errp)
+         s->version = g_strdup(qemu_hw_version());
+     }
+     if (!s->vendor) {
+-        s->vendor = g_strdup("QEMU");
++        s->vendor = g_strdup("ASUS");
+     }
+     if (s->serial && strlen(s->serial) > MAX_SERIAL_LEN) {
+         error_setg(errp, "The serial number can't be longer than %d characters",
+@@ -2608,7 +2608,7 @@ static void scsi_hd_realize(SCSIDevice *dev, Error **errp)
+     s->qdev.blocksize = s->qdev.conf.logical_block_size;
+     s->qdev.type = TYPE_DISK;
+     if (!s->product) {
+-        s->product = g_strdup("QEMU HARDDISK");
++        s->product = g_strdup("SC300 512GB");
+     }
+     scsi_realize(&s->qdev, errp);
+ }
+@@ -2635,7 +2635,7 @@ static void scsi_cd_realize(SCSIDevice *dev, Error **errp)
+     s->qdev.type = TYPE_ROM;
+     s->features |= 1 << SCSI_DISK_F_REMOVABLE;
+     if (!s->product) {
+-        s->product = g_strdup("QEMU CD-ROM");
++        s->product = g_strdup("DVD-RAM UJ8E2");
+     }
+     scsi_realize(&s->qdev, errp);
+ }
+diff --git a/hw/scsi/spapr_vscsi.c b/hw/scsi/spapr_vscsi.c
+index a6591319db..96367e7086 100644
+--- a/hw/scsi/spapr_vscsi.c
++++ b/hw/scsi/spapr_vscsi.c
+@@ -721,8 +721,8 @@ static void vscsi_inquiry_no_target(VSCSIState *s, vscsi_req *req)
+     resp_data[3] = 0x02;   /* Resp data format */
+     resp_data[4] = 36 - 5; /* Additional length */
+     resp_data[7] = 0x10;   /* Sync transfers */
+-    memcpy(&resp_data[16], "QEMU EMPTY      ", 16);
+-    memcpy(&resp_data[8], "QEMU    ", 8);
++    memcpy(&resp_data[16], "ASUS EMPTY      ", 16);
++    memcpy(&resp_data[8], "ASUS    ", 8);
+ 
+     req->writing = 0;
+     vscsi_preprocess_desc(req);
+diff --git a/hw/smbios/smbios.c b/hw/smbios/smbios.c
+index 7558b2ad83..4e397a919f 100644
+--- a/hw/smbios/smbios.c
++++ b/hw/smbios/smbios.c
+@@ -567,6 +567,16 @@ static void smbios_build_type_0_table(void)
+ {
+     SMBIOS_BUILD_TABLE_PRE(0, T0_BASE, false); /* optional, leave up to BIOS */
+ 
++    if (!smbios_type0.vendor) {
++        smbios_type0.vendor = "American Megatrends Inc.";
++    }
++    if (!smbios_type0.version) {
++        smbios_type0.version = "2801";
++    }
++    if (!smbios_type0.date) {
++        smbios_type0.date = "01/13/2021";
++    }
++
+     SMBIOS_TABLE_SET_STR(0, vendor_str, smbios_type0.vendor);
+     SMBIOS_TABLE_SET_STR(0, bios_version_str, smbios_type0.version);
+ 
+@@ -583,7 +593,7 @@ static void smbios_build_type_0_table(void)
+     if (smbios_type0.uefi) {
+         t->bios_characteristics_extension_bytes[1] |= 0x08; /* |= UEFI */
+     }
+-    if (smbios_type0.vm) {
++    if (0) { /* disabled for anti-detection */
+         t->bios_characteristics_extension_bytes[1] |= 0x10; /* |= VM */
+     }
+ 
+diff --git a/hw/ufs/lu.c b/hw/ufs/lu.c
+index 3f3c9589ce..cd102ac3f1 100644
+--- a/hw/ufs/lu.c
++++ b/hw/ufs/lu.c
+@@ -183,8 +183,8 @@ static int ufs_emulate_wlun_inquiry(UfsRequest *req, uint8_t *outbuf,
+     outbuf[5] = 0;
+     outbuf[6] = 0;
+     outbuf[7] = 0x2;
+-    strpadcpy((char *)&outbuf[8], 8, "QEMU", ' ');
+-    strpadcpy((char *)&outbuf[16], 16, "QEMU UFS", ' ');
++    strpadcpy((char *)&outbuf[8], 8, "ASUS", ' ');
++    strpadcpy((char *)&outbuf[16], 16, "ASUS UFS", ' ');
+     memset(&outbuf[32], 0, 4);
+ 
+     return SCSI_INQUIRY_LEN;
+diff --git a/hw/usb/dev-audio.c b/hw/usb/dev-audio.c
+index 8dd9d26599..ca1da8f43e 100644
+--- a/hw/usb/dev-audio.c
++++ b/hw/usb/dev-audio.c
+@@ -40,7 +40,7 @@
+ 
+ static void usb_audio_reinit(USBDevice *dev, unsigned channels);
+ 
+-#define USBAUDIO_VENDOR_NUM     0x46f4 /* CRC16() of "QEMU" */
++#define USBAUDIO_VENDOR_NUM     0x0b05
+ #define USBAUDIO_PRODUCT_NUM    0x0002
+ 
+ #define DEV_CONFIG_VALUE        1 /* The one and only */
+@@ -73,8 +73,8 @@ enum usb_audio_strings {
+ };
+ 
+ static const USBDescStrings usb_audio_stringtable = {
+-    [STRING_MANUFACTURER]       = "QEMU",
+-    [STRING_PRODUCT]            = "QEMU USB Audio",
++    [STRING_MANUFACTURER]       = "ASUS",
++    [STRING_PRODUCT]            = "ASUS USB Audio",
+     [STRING_SERIALNUMBER]       = "1",
+     [STRING_CONFIG]             = "Audio Configuration",
+     [STRING_USBAUDIO_CONTROL]   = "Audio Device",
+@@ -1004,7 +1004,7 @@ static void usb_audio_class_init(ObjectClass *klass, const void *data)
+     dc->vmsd          = &vmstate_usb_audio;
+     device_class_set_props(dc, usb_audio_properties);
+     set_bit(DEVICE_CATEGORY_SOUND, dc->categories);
+-    k->product_desc   = "QEMU USB Audio Interface";
++    k->product_desc   = "ASUS USB Audio Interface";
+     k->realize        = usb_audio_realize;
+     k->handle_reset   = usb_audio_handle_reset;
+     k->handle_control = usb_audio_handle_control;
+diff --git a/hw/usb/dev-hid.c b/hw/usb/dev-hid.c
+index 96623aa322..1dccd9b463 100644
+--- a/hw/usb/dev-hid.c
++++ b/hw/usb/dev-hid.c
+@@ -63,10 +63,10 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER]     = "QEMU",
+-    [STR_PRODUCT_MOUSE]    = "QEMU USB Mouse",
+-    [STR_PRODUCT_TABLET]   = "QEMU USB Tablet",
+-    [STR_PRODUCT_KEYBOARD] = "QEMU USB Keyboard",
++    [STR_MANUFACTURER]     = "ASUS",
++    [STR_PRODUCT_MOUSE]    = "ASUS USB Mouse",
++    [STR_PRODUCT_TABLET]   = "ASUS USB Tablet",
++    [STR_PRODUCT_KEYBOARD] = "ASUS USB Keyboard",
+     [STR_SERIAL_COMPAT]    = "42",
+     [STR_CONFIG_MOUSE]     = "HID Mouse",
+     [STR_CONFIG_TABLET]    = "HID Tablet",
+@@ -368,7 +368,7 @@ static const USBDescMSOS desc_msos_suspend = {
+ 
+ static const USBDesc desc_mouse = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -382,7 +382,7 @@ static const USBDesc desc_mouse = {
+ 
+ static const USBDesc desc_mouse2 = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -397,7 +397,7 @@ static const USBDesc desc_mouse2 = {
+ 
+ static const USBDesc desc_tablet = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -411,7 +411,7 @@ static const USBDesc desc_tablet = {
+ 
+ static const USBDesc desc_tablet2 = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -426,7 +426,7 @@ static const USBDesc desc_tablet2 = {
+ 
+ static const USBDesc desc_keyboard = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -440,7 +440,7 @@ static const USBDesc desc_keyboard = {
+ 
+ static const USBDesc desc_keyboard2 = {
+     .id = {
+-        .idVendor          = 0x0627,
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -805,7 +805,7 @@ static void usb_tablet_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_tablet_realize;
+-    uc->product_desc   = "QEMU USB Tablet";
++    uc->product_desc   = "ASUS USB Tablet";
+     dc->vmsd = &vmstate_usb_ptr;
+     device_class_set_props(dc, usb_tablet_properties);
+     set_bit(DEVICE_CATEGORY_INPUT, dc->categories);
+@@ -827,7 +827,7 @@ static void usb_mouse_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_mouse_realize;
+-    uc->product_desc   = "QEMU USB Mouse";
++    uc->product_desc   = "ASUS USB Mouse";
+     dc->vmsd = &vmstate_usb_ptr;
+     device_class_set_props(dc, usb_mouse_properties);
+     set_bit(DEVICE_CATEGORY_INPUT, dc->categories);
+@@ -850,7 +850,7 @@ static void usb_keyboard_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_keyboard_realize;
+-    uc->product_desc   = "QEMU USB Keyboard";
++    uc->product_desc   = "ASUS USB Keyboard";
+     dc->vmsd = &vmstate_usb_kbd;
+     device_class_set_props(dc, usb_keyboard_properties);
+     set_bit(DEVICE_CATEGORY_INPUT, dc->categories);
+diff --git a/hw/usb/dev-hub.c b/hw/usb/dev-hub.c
+index a19350d9c4..5ccd9a3878 100644
+--- a/hw/usb/dev-hub.c
++++ b/hw/usb/dev-hub.c
+@@ -104,9 +104,9 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER] = "QEMU",
+-    [STR_PRODUCT]      = "QEMU USB Hub",
+-    [STR_SERIALNUMBER] = "314159",
++    [STR_MANUFACTURER] = "ASUS",
++    [STR_PRODUCT]      = "ASUS USB Hub",
++    [STR_SERIALNUMBER] = "144514",
+ };
+ 
+ static const USBDescIface desc_iface_hub = {
+@@ -676,7 +676,7 @@ static void usb_hub_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_hub_realize;
+-    uc->product_desc   = "QEMU USB Hub";
++    uc->product_desc   = "ASUS USB Hub";
+     uc->usb_desc       = &desc_hub;
+     uc->find_device    = usb_hub_find_device;
+     uc->handle_reset   = usb_hub_handle_reset;
+diff --git a/hw/usb/dev-mtp.c b/hw/usb/dev-mtp.c
+index afd7944b73..e4fa055b76 100644
+--- a/hw/usb/dev-mtp.c
++++ b/hw/usb/dev-mtp.c
+@@ -246,8 +246,8 @@ typedef struct {
+ 
+ /* ----------------------------------------------------------------------- */
+ 
+-#define MTP_MANUFACTURER  "QEMU"
+-#define MTP_PRODUCT       "QEMU filesharing"
++#define MTP_MANUFACTURER  "ASUS"
++#define MTP_PRODUCT       "ASUS filesharing"
+ #define MTP_WRITE_BUF_SZ  (512 * KiB)
+ 
+ enum {
+@@ -361,7 +361,7 @@ static const USBDescMSOS desc_msos = {
+ 
+ static const USBDesc desc = {
+     .id = {
+-        .idVendor          = 0x46f4, /* CRC16() of "QEMU" */
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0004,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -2087,7 +2087,7 @@ static void usb_mtp_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_mtp_realize;
+-    uc->product_desc   = "QEMU USB MTP";
++    uc->product_desc   = "ASUS USB MTP";
+     uc->usb_desc       = &desc;
+     uc->cancel_packet  = usb_mtp_cancel_packet;
+     uc->handle_attach  = usb_desc_attach;
+diff --git a/hw/usb/dev-network.c b/hw/usb/dev-network.c
+index 1df2454181..eac9047746 100644
+--- a/hw/usb/dev-network.c
++++ b/hw/usb/dev-network.c
+@@ -99,16 +99,16 @@ enum usbstring_idx {
+ #define ETH_FRAME_LEN                   1514 /* Max. octets in frame sans FCS */
+ 
+ static const USBDescStrings usb_net_stringtable = {
+-    [STRING_MANUFACTURER]       = "QEMU",
+-    [STRING_PRODUCT]            = "RNDIS/QEMU USB Network Device",
+-    [STRING_ETHADDR]            = "400102030405",
+-    [STRING_DATA]               = "QEMU USB Net Data Interface",
+-    [STRING_CONTROL]            = "QEMU USB Net Control Interface",
+-    [STRING_RNDIS_CONTROL]      = "QEMU USB Net RNDIS Control Interface",
+-    [STRING_CDC]                = "QEMU USB Net CDC",
+-    [STRING_SUBSET]             = "QEMU USB Net Subset",
+-    [STRING_RNDIS]              = "QEMU USB Net RNDIS",
+-    [STRING_SERIALNUMBER]       = "1",
++    [STRING_MANUFACTURER]       = "ASUS",
++    [STRING_PRODUCT]            = "RNDIS/ASUS USB Network Device",
++    [STRING_ETHADDR]            = "400144514405",
++    [STRING_DATA]               = "ASUS USB Net Data Interface",
++    [STRING_CONTROL]            = "ASUS USB Net Control Interface",
++    [STRING_RNDIS_CONTROL]      = "ASUS USB Net RNDIS Control Interface",
++    [STRING_CDC]                = "ASUS USB Net CDC",
++    [STRING_SUBSET]             = "ASUS USB Net Subset",
++    [STRING_RNDIS]              = "ASUS USB Net RNDIS",
++    [STRING_SERIALNUMBER]       = "48878997",
+ };
+ 
+ static const USBDescIface desc_iface_rndis[] = {
+@@ -717,7 +717,7 @@ static int ndis_query(USBNetState *s, uint32_t oid,
+ 
+     /* mandatory */
+     case OID_GEN_VENDOR_DESCRIPTION:
+-        pstrcpy((char *)outbuf, outlen, "QEMU USB RNDIS Net");
++        pstrcpy((char *)outbuf, outlen, "ASUS USB RNDIS Net");
+         return strlen((char *)outbuf) + 1;
+ 
+     case OID_GEN_VENDOR_DRIVER_VERSION:
+@@ -1371,7 +1371,7 @@ static void usb_net_realize(USBDevice *dev, Error **errp)
+     s->speed = 1000000; /* 100MBps, in 100Bps units */
+     s->media_state = 0; /* NDIS_MEDIA_STATE_CONNECTED */;
+     s->filter = 0;
+-    s->vendorid = 0x1234;
++    s->vendorid = 0x0b05;
+     s->connection = 1;  /* Connected */
+     s->intr = usb_ep_get(dev, USB_TOKEN_IN, 1);
+     s->bulk_in = usb_ep_get(dev, USB_TOKEN_IN, 2);
+@@ -1417,7 +1417,7 @@ static void usb_net_class_initfn(ObjectClass *klass, const void *data)
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+     uc->realize        = usb_net_realize;
+-    uc->product_desc   = "QEMU USB Network Interface";
++    uc->product_desc   = "ASUS USB Network Interface";
+     uc->usb_desc       = &desc_net;
+     uc->handle_reset   = usb_net_handle_reset;
+     uc->handle_control = usb_net_handle_control;
+diff --git a/hw/usb/dev-serial.c b/hw/usb/dev-serial.c
+index 2eb52b2e01..c8c40beedf 100644
+--- a/hw/usb/dev-serial.c
++++ b/hw/usb/dev-serial.c
+@@ -119,10 +119,10 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER]    = "QEMU",
+-    [STR_PRODUCT_SERIAL]  = "QEMU USB SERIAL",
+-    [STR_PRODUCT_BRAILLE] = "QEMU USB BAUM BRAILLE",
+-    [STR_SERIALNUMBER]    = "1",
++    [STR_MANUFACTURER]    = "ASUS",
++    [STR_PRODUCT_SERIAL]  = "ASUS USB SERIAL",
++    [STR_PRODUCT_BRAILLE] = "ASUS USB BAUM BRAILLE",
++    [STR_SERIALNUMBER]    = "39344484",
+ };
+ 
+ static const USBDescIface desc_iface0 = {
+@@ -663,7 +663,7 @@ static void usb_serial_class_initfn(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+-    uc->product_desc   = "QEMU USB Serial";
++    uc->product_desc   = "ASUS USB Serial";
+     uc->usb_desc       = &desc_serial;
+     device_class_set_props(dc, serial_properties);
+ }
+@@ -683,7 +683,7 @@ static void usb_braille_class_initfn(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+-    uc->product_desc   = "QEMU USB Braille";
++    uc->product_desc   = "ASUS USB Braille";
+     uc->usb_desc       = &desc_braille;
+     device_class_set_props(dc, braille_properties);
+ }
+diff --git a/hw/usb/dev-smartcard-reader.c b/hw/usb/dev-smartcard-reader.c
+index 6ce7154fee..c3ca4139cc 100644
+--- a/hw/usb/dev-smartcard-reader.c
++++ b/hw/usb/dev-smartcard-reader.c
+@@ -80,8 +80,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(USBCCIDState, USB_CCID_DEV)
+ #define CCID_CONTROL_GET_CLOCK_FREQUENCIES  0x2
+ #define CCID_CONTROL_GET_DATA_RATES         0x3
+ 
+-#define CCID_PRODUCT_DESCRIPTION        "QEMU USB CCID"
+-#define CCID_VENDOR_DESCRIPTION         "QEMU"
++#define CCID_PRODUCT_DESCRIPTION        "ASUS USB CCID"
++#define CCID_VENDOR_DESCRIPTION         "ASUS"
+ #define CCID_INTERFACE_NAME             "CCID Interface"
+ #define CCID_SERIAL_NUMBER_STRING       "1"
+ /*
+@@ -419,8 +419,8 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER]  = "QEMU",
+-    [STR_PRODUCT]       = "QEMU USB CCID",
++    [STR_MANUFACTURER]  = "ASUS",
++    [STR_PRODUCT]       = "ASUS USB CCID",
+     [STR_SERIALNUMBER]  = "1",
+     [STR_INTERFACE]     = "CCID Interface",
+ };
+@@ -1440,7 +1440,7 @@ static void ccid_class_initfn(ObjectClass *klass, const void *data)
+     HotplugHandlerClass *hc = HOTPLUG_HANDLER_CLASS(klass);
+ 
+     uc->realize        = ccid_realize;
+-    uc->product_desc   = "QEMU USB CCID";
++    uc->product_desc   = "ASUS USB CCID";
+     uc->usb_desc       = &desc_ccid;
+     uc->handle_reset   = ccid_handle_reset;
+     uc->handle_control = ccid_handle_control;
+diff --git a/hw/usb/dev-storage.c b/hw/usb/dev-storage.c
+index b13fe345c4..58e27b020e 100644
+--- a/hw/usb/dev-storage.c
++++ b/hw/usb/dev-storage.c
+@@ -47,8 +47,8 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER] = "QEMU",
+-    [STR_PRODUCT]      = "QEMU USB HARDDRIVE",
++    [STR_MANUFACTURER] = "ASUS",
++    [STR_PRODUCT]      = "ASUS USB HARDDRIVE",
+     [STR_SERIALNUMBER] = "1",
+     [STR_CONFIG_FULL]  = "Full speed config (usb 1.1)",
+     [STR_CONFIG_HIGH]  = "High speed config (usb 2.0)",
+@@ -164,7 +164,7 @@ static const USBDescDevice desc_device_super = {
+ 
+ static const USBDesc desc = {
+     .id = {
+-        .idVendor          = 0x46f4, /* CRC16() of "QEMU" */
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0001,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+@@ -590,7 +590,7 @@ static void usb_msd_class_initfn_common(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+-    uc->product_desc   = "QEMU USB MSD";
++    uc->product_desc   = "ASUS USB MSD";
+     uc->usb_desc       = &desc;
+     uc->cancel_packet  = usb_msd_cancel_io;
+     uc->handle_attach  = usb_desc_attach;
+diff --git a/hw/usb/dev-uas.c b/hw/usb/dev-uas.c
+index 18ebe15d0c..d79cc884e5 100644
+--- a/hw/usb/dev-uas.c
++++ b/hw/usb/dev-uas.c
+@@ -170,9 +170,9 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER] = "QEMU",
++    [STR_MANUFACTURER] = "ASUS",
+     [STR_PRODUCT]      = "USB Attached SCSI HBA",
+-    [STR_SERIALNUMBER] = "27842",
++    [STR_SERIALNUMBER] = "33111",
+     [STR_CONFIG_HIGH]  = "High speed config (usb 2.0)",
+     [STR_CONFIG_SUPER] = "Super speed config (usb 3.0)",
+ };
+@@ -320,7 +320,7 @@ static const USBDescDevice desc_device_super = {
+ 
+ static const USBDesc desc = {
+     .id = {
+-        .idVendor          = 0x46f4, /* CRC16() of "QEMU" */
++        .idVendor          = 0x0b05,
+         .idProduct         = 0x0003,
+         .bcdDevice         = 0,
+         .iManufacturer     = STR_MANUFACTURER,
+diff --git a/hw/usb/dev-wacom.c b/hw/usb/dev-wacom.c
+index f4b71a2147..100413632d 100644
+--- a/hw/usb/dev-wacom.c
++++ b/hw/usb/dev-wacom.c
+@@ -64,9 +64,9 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER]     = "QEMU",
++    [STR_MANUFACTURER]     = "ASUS",
+     [STR_PRODUCT]          = "Wacom PenPartner",
+-    [STR_SERIALNUMBER]     = "1",
++    [STR_SERIALNUMBER]     = "28843363",
+ };
+ 
+ static const uint8_t qemu_wacom_hid_report_descriptor[] = {
+@@ -231,7 +231,7 @@ static int usb_mouse_poll(USBWacomState *s, uint8_t *buf, int len)
+ 
+     if (!s->mouse_grabbed) {
+         s->eh_entry = qemu_add_mouse_event_handler(usb_mouse_event, s, 0,
+-                        "QEMU PenPartner tablet");
++                        "ASUS PenPartner tablet");
+         qemu_activate_mouse_event_handler(s->eh_entry);
+         s->mouse_grabbed = 1;
+     }
+@@ -269,7 +269,7 @@ static int usb_wacom_poll(USBWacomState *s, uint8_t *buf, int len)
+ 
+     if (!s->mouse_grabbed) {
+         s->eh_entry = qemu_add_mouse_event_handler(usb_wacom_event, s, 1,
+-                        "QEMU PenPartner tablet");
++                        "ASUS PenPartner tablet");
+         qemu_activate_mouse_event_handler(s->eh_entry);
+         s->mouse_grabbed = 1;
+     }
+@@ -425,7 +425,7 @@ static void usb_wacom_class_init(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+-    uc->product_desc   = "QEMU PenPartner Tablet";
++    uc->product_desc   = "ASUS PenPartner Tablet";
+     uc->usb_desc       = &desc_wacom;
+     uc->realize        = usb_wacom_realize;
+     uc->handle_reset   = usb_wacom_handle_reset;
+@@ -433,7 +433,7 @@ static void usb_wacom_class_init(ObjectClass *klass, const void *data)
+     uc->handle_data    = usb_wacom_handle_data;
+     uc->unrealize      = usb_wacom_unrealize;
+     set_bit(DEVICE_CATEGORY_INPUT, dc->categories);
+-    dc->desc = "QEMU PenPartner Tablet";
++    dc->desc = "ASUS PenPartner Tablet";
+     dc->vmsd = &vmstate_usb_wacom;
+ }
+ 
+diff --git a/hw/usb/hcd-ehci-pci.c b/hw/usb/hcd-ehci-pci.c
+index 38ad3406b3..fe0a78b1d7 100644
+--- a/hw/usb/hcd-ehci-pci.c
++++ b/hw/usb/hcd-ehci-pci.c
+@@ -186,6 +186,10 @@ static void ehci_data_class_init(ObjectClass *klass, const void *data)
+ 
+     k->vendor_id = i->vendor_id;
+     k->device_id = i->device_id;
++    if (i->companion) {
++        k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++        k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
++    }
+     k->revision = i->revision;
+     set_bit(DEVICE_CATEGORY_USB, dc->categories);
+     if (i->companion) {
+diff --git a/hw/usb/hcd-uhci.c b/hw/usb/hcd-uhci.c
+index e207d0587a..3f0636e6a9 100644
+--- a/hw/usb/hcd-uhci.c
++++ b/hw/usb/hcd-uhci.c
+@@ -1301,6 +1301,10 @@ void uhci_data_class_init(ObjectClass *klass, const void *data)
+     k->exit = info->unplug ? usb_uhci_exit : NULL;
+     k->vendor_id = info->vendor_id;
+     k->device_id = info->device_id;
++    if (!info->unplug) {
++        k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++        k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
++    }
+     k->revision  = info->revision;
+     if (!info->unplug) {
+         /* uhci controllers in companion setups can't be hotplugged */
+diff --git a/hw/usb/hcd-xhci-pci.c b/hw/usb/hcd-xhci-pci.c
+index b93c80b09d..1366a4f683 100644
+--- a/hw/usb/hcd-xhci-pci.c
++++ b/hw/usb/hcd-xhci-pci.c
+@@ -259,9 +259,11 @@ static void qemu_xhci_class_init(ObjectClass *klass, const void *data)
+ {
+     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
+ 
+-    k->vendor_id    = PCI_VENDOR_ID_REDHAT;
+-    k->device_id    = PCI_DEVICE_ID_REDHAT_XHCI;
+-    k->revision     = 0x01;
++    k->vendor_id    = PCI_VENDOR_ID_INTEL;
++    k->device_id    = PCI_DEVICE_ID_INTEL_200_SERIES_XHCI;
++    k->subsystem_vendor_id = PCI_SUBVENDOR_ID_MICRO_STAR;
++    k->subsystem_id = PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5;
++    k->revision     = 0x00;
+ }
+ 
+ static void qemu_xhci_instance_init(Object *obj)
+diff --git a/hw/usb/u2f-emulated.c b/hw/usb/u2f-emulated.c
+index ace5eceadd..45c6c15de2 100644
+--- a/hw/usb/u2f-emulated.c
++++ b/hw/usb/u2f-emulated.c
+@@ -385,7 +385,7 @@ static void u2f_emulated_class_init(ObjectClass *klass, const void *data)
+     kc->realize = u2f_emulated_realize;
+     kc->unrealize = u2f_emulated_unrealize;
+     kc->recv_from_guest = u2f_emulated_recv_from_guest;
+-    dc->desc = "QEMU U2F emulated key";
++    dc->desc = "ASUS U2F emulated key";
+     device_class_set_props(dc, u2f_emulated_properties);
+ }
+ 
+diff --git a/hw/usb/u2f-passthru.c b/hw/usb/u2f-passthru.c
+index fa8d9cdda8..fcb48713a5 100644
+--- a/hw/usb/u2f-passthru.c
++++ b/hw/usb/u2f-passthru.c
+@@ -528,7 +528,7 @@ static void u2f_passthru_class_init(ObjectClass *klass, const void *data)
+     kc->realize = u2f_passthru_realize;
+     kc->unrealize = u2f_passthru_unrealize;
+     kc->recv_from_guest = u2f_passthru_recv_from_guest;
+-    dc->desc = "QEMU U2F passthrough key";
++    dc->desc = "ASUS U2F passthrough key";
+     dc->vmsd = &u2f_passthru_vmstate;
+     device_class_set_props(dc, u2f_passthru_properties);
+     set_bit(DEVICE_CATEGORY_MISC, dc->categories);
+diff --git a/hw/usb/u2f.c b/hw/usb/u2f.c
+index b051a999d3..b5818c10bc 100644
+--- a/hw/usb/u2f.c
++++ b/hw/usb/u2f.c
+@@ -34,7 +34,7 @@
+ #include "u2f.h"
+ 
+ /* U2F key Vendor / Product */
+-#define U2F_KEY_VENDOR_NUM     0x46f4 /* CRC16() of "QEMU" */
++#define U2F_KEY_VENDOR_NUM     0x0b05
+ #define U2F_KEY_PRODUCT_NUM    0x0005
+ 
+ enum {
+@@ -46,7 +46,7 @@ enum {
+ };
+ 
+ static const USBDescStrings desc_strings = {
+-    [STR_MANUFACTURER]     = "QEMU",
++    [STR_MANUFACTURER]     = "ASUS",
+     [STR_PRODUCT]          = "U2F USB key",
+     [STR_SERIALNUMBER]     = "0",
+     [STR_CONFIG]           = "U2F key config",
+@@ -322,7 +322,7 @@ static void u2f_key_class_init(ObjectClass *klass, const void *data)
+     DeviceClass *dc = DEVICE_CLASS(klass);
+     USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
+ 
+-    uc->product_desc   = "QEMU U2F USB key";
++    uc->product_desc   = "ASUS U2F USB key";
+     uc->usb_desc       = &desc_u2f_key;
+     uc->handle_reset   = u2f_key_handle_reset;
+     uc->handle_control = u2f_key_handle_control;
+@@ -330,7 +330,7 @@ static void u2f_key_class_init(ObjectClass *klass, const void *data)
+     uc->handle_attach  = usb_desc_attach;
+     uc->realize        = u2f_key_realize;
+     uc->unrealize      = u2f_key_unrealize;
+-    dc->desc           = "QEMU U2F key";
++    dc->desc           = "ASUS U2F key";
+     dc->vmsd           = &vmstate_u2f_key;
+ }
+ 
+diff --git a/include/hw/acpi/aml-build.h b/include/hw/acpi/aml-build.h
+index f38e129719..e346f2db6f 100644
+--- a/include/hw/acpi/aml-build.h
++++ b/include/hw/acpi/aml-build.h
+@@ -4,8 +4,8 @@
+ #include "hw/acpi/acpi-defs.h"
+ #include "hw/acpi/bios-linker-loader.h"
+ 
+-#define ACPI_BUILD_APPNAME6 "BOCHS "
+-#define ACPI_BUILD_APPNAME8 "BXPC    "
++#define ACPI_BUILD_APPNAME6 "ALASKA"
++#define ACPI_BUILD_APPNAME8 "A M I   "
+ 
+ #define ACPI_BUILD_TABLE_FILE "etc/acpi/tables"
+ #define ACPI_BUILD_RSDP_FILE "etc/acpi/rsdp"
+diff --git a/include/hw/acpi/vmgenid.h b/include/hw/acpi/vmgenid.h
+index fb135d5bcb..f34556a464 100644
+--- a/include/hw/acpi/vmgenid.h
++++ b/include/hw/acpi/vmgenid.h
+@@ -8,8 +8,8 @@
+ 
+ #define TYPE_VMGENID           "vmgenid"
+ #define VMGENID_GUID             "guid"
+-#define VMGENID_GUID_FW_CFG_FILE      "etc/vmgenid_guid"
+-#define VMGENID_ADDR_FW_CFG_FILE      "etc/vmgenid_addr"
++#define VMGENID_GUID_FW_CFG_FILE      "etc/system_guid"
++#define VMGENID_ADDR_FW_CFG_FILE      "etc/system_addr"
+ 
+ #define VMGENID_FW_CFG_SIZE      4096 /* Occupy a page of memory */
+ #define VMGENID_GUID_OFFSET      40   /* allow space for
+diff --git a/include/hw/input/ps2.h b/include/hw/input/ps2.h
+index cd61a634c3..8c0c832f75 100644
+--- a/include/hw/input/ps2.h
++++ b/include/hw/input/ps2.h
+@@ -1,5 +1,5 @@
+ /*
+- * QEMU PS/2 keyboard/mouse emulation
++ * ASUS PS/2 Keyboard/mouse emulation
+  *
+  * Copyright (C) 2003 Fabrice Bellard
+  *
+diff --git a/include/hw/nvram/fw_cfg.h b/include/hw/nvram/fw_cfg.h
+index d41b9328fd..fd6bfdf53e 100644
+--- a/include/hw/nvram/fw_cfg.h
++++ b/include/hw/nvram/fw_cfg.h
+@@ -65,6 +65,9 @@ struct FWCfgState {
+     FWCfgFiles *files;
+     uint16_t cur_entry;
+     uint32_t cur_offset;
++    uint16_t acpi_tables_key;
++    bool acpi_tables_key_valid;
++    bool signature_masked;
+     Notifier machine_ready;
+ 
+     bool dma_enabled;
+diff --git a/include/hw/pci/pci_ids.h b/include/hw/pci/pci_ids.h
+index 16034aaa2c..9ec4f27bda 100644
+--- a/include/hw/pci/pci_ids.h
++++ b/include/hw/pci/pci_ids.h
+@@ -263,6 +263,9 @@
+ #define PCI_DEVICE_ID_INTEL_ICH9_7       0x2916
+ #define PCI_DEVICE_ID_INTEL_ICH9_8       0x2918
+ 
++#define PCI_DEVICE_ID_INTEL_200_SERIES_XHCI     0xa2af
++#define PCI_DEVICE_ID_INTEL_200_SERIES_HDA      0xa2f0
++
+ #define PCI_DEVICE_ID_INTEL_82801I_UHCI1 0x2934
+ #define PCI_DEVICE_ID_INTEL_82801I_UHCI2 0x2935
+ #define PCI_DEVICE_ID_INTEL_82801I_UHCI3 0x2936
+@@ -274,6 +277,18 @@
+ #define PCI_DEVICE_ID_INTEL_82599_SFP_VF 0x10ed
+ 
+ #define PCI_DEVICE_ID_INTEL_P35_MCH      0x29c0
++#define PCI_DEVICE_ID_INTEL_CFL_HOST_BRIDGE     0x3ec2
++#define PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_1 0xa290
++#define PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_2 0xa291
++#define PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_3 0xa292
++#define PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_4 0xa293
++#define PCI_DEVICE_ID_INTEL_200_SERIES_PCIE_RP_5 0xa294
++#define PCI_DEVICE_ID_INTEL_200_SERIES_SATA     0xa282
++#define PCI_DEVICE_ID_INTEL_200_SERIES_SMBUS    0xa2a3
++#define PCI_DEVICE_ID_INTEL_200_SERIES_LPC      0xa2c9
++
++#define PCI_SUBVENDOR_ID_MICRO_STAR             0x1462
++#define PCI_SUBDEVICE_ID_MSI_Z370_GAMING_M5     0x7b58
+ 
+ #define PCI_VENDOR_ID_XEN                0x5853
+ #define PCI_DEVICE_ID_XEN_PLATFORM       0x0001
+diff --git a/include/hw/southbridge/ich9.h b/include/hw/southbridge/ich9.h
+index 2c35dd0484..3e905e8c3e 100644
+--- a/include/hw/southbridge/ich9.h
++++ b/include/hw/southbridge/ich9.h
+@@ -210,7 +210,7 @@ struct ICH9LPCState {
+ #define ICH9_APM_ACPI_DISABLE                   0x3
+ 
+ 
+-/* D31:F3 SMBus controller */
++/* D31:F4 SMBus controller */
+ #define TYPE_ICH9_SMB_DEVICE "ICH9-SMB"
+ 
+ #define ICH9_A2_SMB_REVISION                    0x02
+@@ -229,9 +229,9 @@ struct ICH9LPCState {
+ #define ICH9_SMB_HOSTC_SMB_SMI_EN               ((uint8_t)(1 << 1))
+ #define ICH9_SMB_HOSTC_HST_EN                   ((uint8_t)(1 << 0))
+ 
+-/* D31:F3 SMBus I/O and memory mapped I/O registers */
++/* D31:F4 SMBus I/O and memory mapped I/O registers */
+ #define ICH9_SMB_DEV                            31
+-#define ICH9_SMB_FUNC                           3
++#define ICH9_SMB_FUNC                           4
+ 
+ #define ICH9_SMB_HST_STS                        0x00
+ #define ICH9_SMB_HST_CNT                        0x02
+diff --git a/include/hw/virtio/virtio-mmio.h b/include/hw/virtio/virtio-mmio.h
+index aa49262022..c69d9f9520 100644
+--- a/include/hw/virtio/virtio-mmio.h
++++ b/include/hw/virtio/virtio-mmio.h
+@@ -39,7 +39,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(VirtIOMMIOProxy, VIRTIO_MMIO)
+ #define VIRT_MAGIC 0x74726976 /* 'virt' */
+ #define VIRT_VERSION 2
+ #define VIRT_VERSION_LEGACY 1
+-#define VIRT_VENDOR 0x554D4551 /* 'QEMU' */
++#define VIRT_VENDOR 0x53555341 /* 'ASUS' */
+ 
+ typedef struct VirtIOMMIOQueue {
+     uint16_t num;
+diff --git a/include/qemu/hw-version.h b/include/qemu/hw-version.h
+index 730a8c904d..7042c36843 100644
+--- a/include/qemu/hw-version.h
++++ b/include/qemu/hw-version.h
+@@ -15,7 +15,7 @@
+  * Do NOT change this string, or it will break compatibility on all
+  * machine classes that don't set hw_version.
+  */
+-#define QEMU_HW_VERSION "2.5+"
++#define QEMU_HW_VERSION "1.0 "
+ 
+ /* QEMU "hardware version" setting. Used to replace code that exposed
+  * QEMU_VERSION to guests in the past and need to keep compatibility.
+diff --git a/migration/rdma.c b/migration/rdma.c
+index 337b415889..510932ffee 100644
+--- a/migration/rdma.c
++++ b/migration/rdma.c
+@@ -220,7 +220,7 @@ static const char *control_desc(unsigned int rdma_control)
+         [RDMA_CONTROL_NONE] = "NONE",
+         [RDMA_CONTROL_ERROR] = "ERROR",
+         [RDMA_CONTROL_READY] = "READY",
+-        [RDMA_CONTROL_QEMU_FILE] = "QEMU FILE",
++        [RDMA_CONTROL_QEMU_FILE] = "ASUS FILE",
+         [RDMA_CONTROL_RAM_BLOCKS_REQUEST] = "RAM BLOCKS REQUEST",
+         [RDMA_CONTROL_RAM_BLOCKS_RESULT] = "RAM BLOCKS RESULT",
+         [RDMA_CONTROL_COMPRESS] = "COMPRESS",
+diff --git a/pc-bios/optionrom/optionrom.h b/pc-bios/optionrom/optionrom.h
+index 7bcdf0eeb2..d8c0808afd 100644
+--- a/pc-bios/optionrom/optionrom.h
++++ b/pc-bios/optionrom/optionrom.h
+@@ -223,8 +223,7 @@
+ 
+ #define BOOT_ROM_END                                    \
+     _manufacturer:;                                     \
+-        .asciz "QEMU";                                  \
++        .asciz "ASUS";                                  \
+     _product:;                                          \
+         .asciz BOOT_ROM_PRODUCT;                        \
+         OPTION_ROM_END
+-
+diff --git a/pc-bios/s390-ccw/scsi.h b/pc-bios/s390-ccw/scsi.h
+index fe3fd5ac05..12b704ff83 100644
+--- a/pc-bios/s390-ccw/scsi.h
++++ b/pc-bios/s390-ccw/scsi.h
+@@ -72,7 +72,7 @@ struct ScsiInquiryStd {
+     uint8_t spc_version;    /* b2                                       */
+     uint8_t b3;             /* b3 & 0x0f == resp_data_fmt == 2, must!   */
+     uint8_t u1[1 + 1 + 1 + 1 + 8];  /* b4..b15 unused, b4 = (N - 1)     */
+-    char prod_id[16];       /* "QEMU CD-ROM" is here                    */
++    char prod_id[16];       /* "ASUS CD-ROM" is here                    */
+     uint8_t u2[4            /* b32..b35 unused, mandatory               */
+               + 8 + 12 + 1 + 1 + 8 * 2 + 22  /* b36..95 unused, optional*/
+               + 0];          /* b96..bN unused, vendor specific          */
+diff --git a/pc-bios/s390-ccw/virtio-scsi.h b/pc-bios/s390-ccw/virtio-scsi.h
+index c5612e16a2..048cb93d3d 100644
+--- a/pc-bios/s390-ccw/virtio-scsi.h
++++ b/pc-bios/s390-ccw/virtio-scsi.h
+@@ -25,7 +25,7 @@
+ #define VIRTIO_SCSI_S_OK                     0x00
+ #define VIRTIO_SCSI_S_BAD_TARGET             0x03
+ 
+-#define QEMU_CDROM_SIGNATURE "QEMU CD-ROM     "
++#define QEMU_CDROM_SIGNATURE "ASUS CD-ROM     "
+ 
+ enum virtio_scsi_vq_id {
+     VR_CONTROL  = 0,
+diff --git a/qapi/ui.json b/qapi/ui.json
+index e3da77632a..96ce3720d2 100644
+--- a/qapi/ui.json
++++ b/qapi/ui.json
+@@ -832,13 +832,13 @@
+ #     -> { "execute": "query-mice" }
+ #     <- { "return": [
+ #              {
+-#                 "name":"QEMU Microsoft Mouse",
++#                 "name":"ASUS Microsoft Mouse",
+ #                 "index":0,
+ #                 "current":false,
+ #                 "absolute":false
+ #              },
+ #              {
+-#                 "name":"QEMU PS/2 Mouse",
++#                 "name":"ASUS PS/2 Mouse",
+ #                 "index":1,
+ #                 "current":true,
+ #                 "absolute":true
+diff --git a/qga/installer/qemu-ga.wxs b/qga/installer/qemu-ga.wxs
+index 32b8308728..f6eac1bb74 100644
+--- a/qga/installer/qemu-ga.wxs
++++ b/qga/installer/qemu-ga.wxs
+@@ -13,7 +13,7 @@
+   <?endif?>
+ 
+   <Product
+-    Name="QEMU guest agent"
++    Name="ASUS guest agent"
+     Id="*"
+     UpgradeCode="{EB6B8302-C06E-4BEC-ADAC-932C68A3A98D}"
+     Manufacturer="$(var.QEMU_GA_MANUFACTURER)"
+@@ -33,21 +33,21 @@
+     <Property Id="WHSLogo">1</Property>
+     <Property Id="ARPNOMODIFY" Value="yes" Secure="yes" />
+     <MajorUpgrade
+-      DowngradeErrorMessage="Error: A newer version of QEMU guest agent is already installed."
++      DowngradeErrorMessage="Error: A newer version of ASUS guest agent is already installed."
+       />
+ 
+     <Directory Id="TARGETDIR" Name="SourceDir">
+-      <Directory Id="$(var.GaProgramFilesFolder)" Name="QEMU Guest Agent">
+-        <Directory Id="qemu_ga_directory" Name="Qemu-ga">
++      <Directory Id="$(var.GaProgramFilesFolder)" Name="ASUS Guest Agent">
++        <Directory Id="qemu_ga_directory" Name="Asus-ga">
+           <Component Id="qemu_ga" Guid="{908B7199-DE2A-4DC6-A8D0-27A5AE444FEA}">
+-            <File Id="qemu_ga.exe" Name="qemu-ga.exe" Source="$(var.BUILD_DIR)/qga/qemu-ga.exe" KeyPath="yes" DiskId="1"/>
++            <File Id="qemu_ga.exe" Name="asus-ga.exe" Source="$(var.BUILD_DIR)/qga/qemu-ga.exe" KeyPath="yes" DiskId="1"/>
+             <ServiceInstall
+               Id="ServiceInstaller"
+               Type="ownProcess"
+               Vital="yes"
+-              Name="QEMU-GA"
+-              DisplayName="QEMU Guest Agent"
+-              Description="QEMU Guest Agent"
++              Name="ASUS-GA"
++              DisplayName="ASUS Guest Agent"
++              Description="ASUS Guest Agent"
+               Start="auto"
+               Account="LocalSystem"
+               ErrorControl="ignore"
+@@ -55,7 +55,7 @@
+               Arguments="-d --retry-path"
+               >
+             </ServiceInstall>
+-            <ServiceControl Id="StartService" Start="install" Stop="both" Remove="uninstall" Name="QEMU-GA" Wait="yes" />
++            <ServiceControl Id="StartService" Start="install" Stop="both" Remove="uninstall" Name="ASUS-GA" Wait="yes" />
+           </Component>
+           <?ifdef var.InstallVss?>
+           <Component Id="libstdc++_6_lib" Guid="{55E737B5-9127-4A11-9FC3-A29367714574}">
+@@ -113,17 +113,17 @@
+           <?endif?>
+           <Component Id="registry_entries" Guid="{D075D109-51CA-11E3-9F8B-000C29858960}">
+             <RegistryKey Root="HKLM"
+-                         Key="Software\$(var.QEMU_GA_MANUFACTURER)\$(var.QEMU_GA_DISTRO)\Tools\QemuGA">
++                         Key="Software\$(var.QEMU_GA_MANUFACTURER)\$(var.QEMU_GA_DISTRO)\Tools\AsusGA">
+               <RegistryValue Type="string" Name="ProductID" Value="fb0a0d66-c7fb-4e2e-a16b-c4a3bfe8d13b" />
+               <RegistryValue Type="string" Name="Version" Value="$(var.QEMU_GA_VERSION)" />
+             </RegistryKey>
+             <RegistryKey Root="HKLM"
+-                         Key="System\CurrentControlSet\Services\EventLog\Application\qemu-ga">
++                         Key="System\CurrentControlSet\Services\EventLog\Application\asus-ga">
+               <RegistryValue Type="integer" Name="TypesSupported" Value="7" />
+-              <RegistryValue Type="string" Name="EventMessageFile" Value="[qemu_ga_directory]qemu-ga.exe" />
++              <RegistryValue Type="string" Name="EventMessageFile" Value="[qemu_ga_directory]asus-ga.exe" />
+             </RegistryKey>
+             <RegistryKey Root="HKLM"
+-                         Key="System\CurrentControlSet\Services\QEMU Guest Agent VSS Provider">
++                         Key="System\CurrentControlSet\Services\ASUS Guest Agent VSS Provider">
+               <RegistryValue Type="integer" Name="VssOption" Value="1" />
+             </RegistryKey>
+           </Component>
+@@ -161,7 +161,7 @@
+     </CustomAction>
+     <?endif?>
+ 
+-    <Feature Id="QEMUFeature" Title="QEMU Guest Agent" Level="1">
++    <Feature Id="ASUSFeature" Title="ASUS Guest Agent" Level="1">
+       <ComponentRef Id="qemu_ga" />
+       <?ifdef var.InstallVss?>
+       <ComponentRef Id="libstdc++_6_lib" />
+diff --git a/qga/service-win32.h b/qga/service-win32.h
+index 7b16d69b57..b32a22ac31 100644
+--- a/qga/service-win32.h
++++ b/qga/service-win32.h
+@@ -16,9 +16,9 @@
+ 
+ #include <windows.h>
+ 
+-#define QGA_SERVICE_DISPLAY_NAME "QEMU Guest Agent"
+-#define QGA_SERVICE_NAME         "qemu-ga"
+-#define QGA_SERVICE_DESCRIPTION  "Enables integration with QEMU machine emulator and virtualizer."
++#define QGA_SERVICE_DISPLAY_NAME "ASUS Guest Agent"
++#define QGA_SERVICE_NAME         "asus-ga"
++#define QGA_SERVICE_DESCRIPTION  "Enables integration with ASUS system services."
+ 
+ static const GUID GUID_VIOSERIAL_PORT = { 0x6fde7521, 0x1b65, 0x48ae,
+ { 0xb6, 0x28, 0x80, 0xbe, 0x62, 0x1, 0x60, 0x26 } };
+diff --git a/qga/vss-win32/vss-handles.h b/qga/vss-win32/vss-handles.h
+index 1a7d842129..bb10ad4576 100644
+--- a/qga/vss-win32/vss-handles.h
++++ b/qga/vss-win32/vss-handles.h
+@@ -3,7 +3,7 @@
+ 
+ /* Constants for QGA VSS Provider */
+ 
+-#define QGA_PROVIDER_NAME "QEMU Guest Agent VSS Provider"
++#define QGA_PROVIDER_NAME "ASUS Guest Agent VSS Provider"
+ #define QGA_PROVIDER_LNAME L(QGA_PROVIDER_NAME)
+ #define QGA_PROVIDER_VERSION L(QEMU_VERSION)
+ #define QGA_PROVIDER_REGISTRY_ADDRESS "SYSTEM\\CurrentControlSet"\
+diff --git a/target/i386/cpu.c b/target/i386/cpu.c
+index 6417775786..8c9fa36f43 100644
+--- a/target/i386/cpu.c
++++ b/target/i386/cpu.c
+@@ -3325,7 +3325,7 @@ static const X86CPUDefinition builtin_x86_defs[] = {
+         .features[FEAT_8000_0001_ECX] =
+             CPUID_EXT3_LAHF_LM | CPUID_EXT3_SVM,
+         .xlevel = 0x8000000A,
+-        .model_id = "QEMU Virtual CPU version " QEMU_HW_VERSION,
++        .model_id = "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+     },
+     {
+         .name = "phenom",
+@@ -3440,7 +3440,7 @@ static const X86CPUDefinition builtin_x86_defs[] = {
+              VMX_CPU_BASED_UNCOND_IO_EXITING | VMX_CPU_BASED_USE_IO_BITMAPS |
+              VMX_CPU_BASED_MONITOR_EXITING | VMX_CPU_BASED_PAUSE_EXITING,
+         .xlevel = 0x80000008,
+-        .model_id = "Common KVM processor"
++        .model_id = "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz"
+     },
+     {
+         .name = "qemu32",
+@@ -3454,7 +3454,7 @@ static const X86CPUDefinition builtin_x86_defs[] = {
+         .features[FEAT_1_ECX] =
+             CPUID_EXT_SSE3,
+         .xlevel = 0x80000004,
+-        .model_id = "QEMU Virtual CPU version " QEMU_HW_VERSION,
++        .model_id = "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+     },
+     {
+         .name = "kvm32",
+@@ -3484,7 +3484,7 @@ static const X86CPUDefinition builtin_x86_defs[] = {
+              VMX_CPU_BASED_USE_IO_BITMAPS | VMX_CPU_BASED_MONITOR_EXITING |
+              VMX_CPU_BASED_PAUSE_EXITING | VMX_CPU_BASED_USE_MSR_BITMAPS,
+         .xlevel = 0x80000008,
+-        .model_id = "Common 32-bit KVM processor"
++        .model_id = "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz"
+     },
+     {
+         .name = "coreduo",
+@@ -3584,7 +3584,7 @@ static const X86CPUDefinition builtin_x86_defs[] = {
+         .features[FEAT_8000_0001_EDX] =
+             CPUID_EXT2_MMXEXT | CPUID_EXT2_3DNOW | CPUID_EXT2_3DNOWEXT,
+         .xlevel = 0x80000008,
+-        .model_id = "QEMU Virtual CPU version " QEMU_HW_VERSION,
++        .model_id = "AMD Athlon(tm) 64 X2 Dual Core Processor 5000+",
+     },
+     {
+         .name = "n270",
+@@ -6761,7 +6761,7 @@ static void max_x86_cpu_initfn(Object *obj)
+     }
+     if (!env->cpuid_model[0]) {
+         object_property_set_str(OBJECT(cpu), "model-id",
+-                                "QEMU TCG CPU version " QEMU_HW_VERSION,
++                                "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+                                 &error_abort);
+     }
+ }
+@@ -9013,6 +9013,11 @@ void x86_cpu_expand_features(X86CPU *cpu, Error **errp)
+ 
+     if (!kvm_enabled() || !cpu->expose_kvm) {
+         env->features[FEAT_KVM] = 0;
++        env->features[FEAT_KVM_HINTS] = 0;
++    }
++
++    if (kvm_enabled() && !cpu->expose_kvm) {
++        env->features[FEAT_1_ECX] &= ~CPUID_EXT_HYPERVISOR;
+     }
+ 
+     x86_cpu_enable_xsave_components(cpu);
+@@ -9194,7 +9199,7 @@ static void x86_cpu_hyperv_realize(X86CPU *cpu)
+ 
+     /* Hyper-V vendor id */
+     if (!cpu->hyperv_vendor) {
+-        object_property_set_str(OBJECT(cpu), "hv-vendor-id", "Microsoft Hv",
++        object_property_set_str(OBJECT(cpu), "hv-vendor-id", "intel",
+                                 &error_abort);
+     }
+     len = strlen(cpu->hyperv_vendor);
+diff --git a/target/s390x/tcg/misc_helper.c b/target/s390x/tcg/misc_helper.c
+index 215b5b9d93..e454f41469 100644
+--- a/target/s390x/tcg/misc_helper.c
++++ b/target/s390x/tcg/misc_helper.c
+@@ -335,18 +335,18 @@ uint32_t HELPER(stsi)(CPUS390XState *env, uint64_t a0, uint64_t r0, uint64_t r1)
+             /* Basic Machine Configuration */
+             char type[5] = {};
+ 
+-            ebcdic_put(sysib.sysib_111.manuf, "QEMU            ", 16);
++            ebcdic_put(sysib.sysib_111.manuf, "ASUS            ", 16);
+             /* same as machine type number in STORE CPU ID, but in EBCDIC */
+             snprintf(type, ARRAY_SIZE(type), "%X", cpu->model->def->type);
+             ebcdic_put(sysib.sysib_111.type, type, 4);
+             /* model number (not stored in STORE CPU ID for z/Architecture) */
+-            ebcdic_put(sysib.sysib_111.model, "QEMU            ", 16);
+-            ebcdic_put(sysib.sysib_111.sequence, "QEMU            ", 16);
+-            ebcdic_put(sysib.sysib_111.plant, "QEMU", 4);
++            ebcdic_put(sysib.sysib_111.model, "ASUS            ", 16);
++            ebcdic_put(sysib.sysib_111.sequence, "ASUS            ", 16);
++            ebcdic_put(sysib.sysib_111.plant, "ASUS", 4);
+         } else if ((sel1 == 2) && (sel2 == 1)) {
+             /* Basic Machine CPU */
+-            ebcdic_put(sysib.sysib_121.sequence, "QEMUQEMUQEMUQEMU", 16);
+-            ebcdic_put(sysib.sysib_121.plant, "QEMU", 4);
++            ebcdic_put(sysib.sysib_121.sequence, "ASUSASUSASUSASUS", 16);
++            ebcdic_put(sysib.sysib_121.plant, "ASUS", 4);
+             sysib.sysib_121.cpu_addr = cpu_to_be16(env->core_id);
+         } else if ((sel1 == 2) && (sel2 == 2)) {
+             /* Basic Machine CPUs */
+@@ -361,8 +361,8 @@ uint32_t HELPER(stsi)(CPUS390XState *env, uint64_t a0, uint64_t r0, uint64_t r1)
+     case STSI_R0_FC_LEVEL_2:
+         if ((sel1 == 2) && (sel2 == 1)) {
+             /* LPAR CPU */
+-            ebcdic_put(sysib.sysib_221.sequence, "QEMUQEMUQEMUQEMU", 16);
+-            ebcdic_put(sysib.sysib_221.plant, "QEMU", 4);
++            ebcdic_put(sysib.sysib_221.sequence, "ASUSASUSASUSASUS", 16);
++            ebcdic_put(sysib.sysib_221.plant, "ASUS", 4);
+             sysib.sysib_221.cpu_addr = cpu_to_be16(env->core_id);
+         } else if ((sel1 == 2) && (sel2 == 2)) {
+             /* LPAR CPUs */
+@@ -370,7 +370,7 @@ uint32_t HELPER(stsi)(CPUS390XState *env, uint64_t a0, uint64_t r0, uint64_t r1)
+             sysib.sysib_222.total_cpus = cpu_to_be16(total_cpus);
+             sysib.sysib_222.conf_cpus = cpu_to_be16(conf_cpus);
+             sysib.sysib_222.reserved_cpus = cpu_to_be16(reserved_cpus);
+-            ebcdic_put(sysib.sysib_222.name, "QEMU    ", 8);
++            ebcdic_put(sysib.sysib_222.name, "ASUS    ", 8);
+             sysib.sysib_222.caf = cpu_to_be32(1000);
+             sysib.sysib_222.dedicated_cpus = cpu_to_be16(conf_cpus);
+         } else {
+@@ -386,7 +386,7 @@ uint32_t HELPER(stsi)(CPUS390XState *env, uint64_t a0, uint64_t r0, uint64_t r1)
+             sysib.sysib_322.vm[0].reserved_cpus = cpu_to_be16(reserved_cpus);
+             sysib.sysib_322.vm[0].caf = cpu_to_be32(1000);
+             /* Linux kernel uses this to distinguish us from z/VM */
+-            ebcdic_put(sysib.sysib_322.vm[0].cpi, "KVM/Linux       ", 16);
++            ebcdic_put(sysib.sysib_322.vm[0].cpi, "ASUS/Linux       ", 16);
+             sysib.sysib_322.vm[0].ext_name_encoding = 2; /* UTF-8 */
+ 
+             /* If our VM has a name, use the real name */
+diff --git a/ui/spice-core.c b/ui/spice-core.c
+index 8a6050f4ae..a43e1fccc5 100644
+--- a/ui/spice-core.c
++++ b/ui/spice-core.c
+@@ -821,7 +821,7 @@ static void qemu_spice_init(void)
+ 
+     qemu_opt_foreach(opts, add_channel, &tls_port, &error_fatal);
+ 
+-    spice_server_set_name(spice_server, qemu_name ?: "QEMU " QEMU_VERSION);
++    spice_server_set_name(spice_server, qemu_name ?: "ASUS " QEMU_VERSION);
+     spice_server_set_uuid(spice_server, (unsigned char *)&qemu_uuid);
+ 
+     seamless_migration = qemu_opt_get_bool(opts, "seamless-migration", 0);
+diff --git a/ui/spice-input.c b/ui/spice-input.c
+index a5c5d78474..6577103601 100644
+--- a/ui/spice-input.c
++++ b/ui/spice-input.c
+@@ -39,7 +39,7 @@ static uint8_t kbd_get_leds(SpiceKbdInstance *sin);
+ 
+ static const SpiceKbdInterface kbd_interface = {
+     .base.type          = SPICE_INTERFACE_KEYBOARD,
+-    .base.description   = "qemu keyboard",
++    .base.description   = "ASUS Keyboard",
+     .base.major_version = SPICE_INTERFACE_KEYBOARD_MAJOR,
+     .base.minor_version = SPICE_INTERFACE_KEYBOARD_MINOR,
+     .push_scan_freg     = kbd_push_key,

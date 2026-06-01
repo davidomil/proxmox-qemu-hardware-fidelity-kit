@@ -1,0 +1,277 @@
+diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
+index f19a76d3c..5ff765e78 100644
+--- a/arch/x86/include/asm/kvm_host.h
++++ b/arch/x86/include/asm/kvm_host.h
+@@ -946,6 +946,11 @@ struct kvm_vcpu_arch {
+ 	u64 tsc_offset; /* current tsc offset */
+ 	u64 last_guest_tsc;
+ 	u64 last_host_tsc;
++	u64 cpuid_leaf0_last_rdtsc_tsc;
++	u64 cpuid_leaf0_last_rdtsc_host_tsc;
++	u64 cpuid_leaf0_next_rdtsc_tsc;
++	u64 cpuid_leaf0_next_rdtsc_host_tsc;
++	bool cpuid_leaf0_next_rdtsc_valid;
+ 	u64 tsc_offset_adjustment;
+ 	u64 this_tsc_nsec;
+ 	u64 this_tsc_write;
+@@ -2366,6 +2371,13 @@ u64 kvm_scale_tsc(u64 tsc, u64 ratio);
+ u64 kvm_read_l1_tsc(struct kvm_vcpu *vcpu, u64 host_tsc);
+ u64 kvm_calc_nested_tsc_offset(u64 l1_offset, u64 l2_offset, u64 l2_multiplier);
+ u64 kvm_calc_nested_tsc_multiplier(u64 l1_multiplier, u64 l2_multiplier);
++void kvm_vcpu_set_l1_tsc(struct kvm_vcpu *vcpu, u64 target_tsc);
++int kvm_emulate_rdtsc_leaf0_tracking(struct kvm_vcpu *vcpu);
++int kvm_emulate_rdtscp_leaf0_tracking(struct kvm_vcpu *vcpu);
++extern bool kvm_cpuid_leaf0_tsc_adjust;
++extern uint kvm_cpuid_leaf0_tsc_target_cycles;
++extern uint kvm_cpuid_leaf0_tsc_rdtsc_window_cycles;
++extern uint kvm_cpuid_leaf0_tsc_plain_window_cycles;
+ 
+ unsigned long kvm_get_linear_rip(struct kvm_vcpu *vcpu);
+ bool kvm_is_linear_rip(struct kvm_vcpu *vcpu, unsigned long linear_rip);
+diff --git a/arch/x86/kvm/cpuid.c b/arch/x86/kvm/cpuid.c
+index e2836a255..c26e84fe5 100644
+--- a/arch/x86/kvm/cpuid.c
++++ b/arch/x86/kvm/cpuid.c
+@@ -13,6 +13,7 @@
+ #include <linux/kvm_host.h>
+ #include "linux/lockdep.h"
+ #include <linux/export.h>
++#include <linux/moduleparam.h>
+ #include <linux/vmalloc.h>
+ #include <linux/uaccess.h>
+ #include <linux/sched/stat.h>
+@@ -29,6 +30,66 @@
+ #include "pmu.h"
+ #include "xen.h"
+ 
++bool kvm_cpuid_leaf0_tsc_adjust;
++EXPORT_SYMBOL_GPL(kvm_cpuid_leaf0_tsc_adjust);
++static int kvm_cpuid_leaf0_tsc_adjust_set(const char *val,
++					  const struct kernel_param *kp)
++{
++	bool old = kvm_cpuid_leaf0_tsc_adjust;
++	struct kvm *kvm;
++	int r;
++
++	r = param_set_bool(val, kp);
++	if (r)
++		return r;
++
++	if (old == kvm_cpuid_leaf0_tsc_adjust)
++		return 0;
++
++	mutex_lock(&kvm_lock);
++	list_for_each_entry(kvm, &vm_list, vm_list)
++		kvm_make_all_cpus_request(kvm, KVM_REQ_APICV_UPDATE);
++	mutex_unlock(&kvm_lock);
++	return 0;
++}
++
++static const struct kernel_param_ops kvm_cpuid_leaf0_tsc_adjust_ops = {
++	.set = kvm_cpuid_leaf0_tsc_adjust_set,
++	.get = param_get_bool,
++};
++
++module_param_cb(cpuid_leaf0_tsc_adjust, &kvm_cpuid_leaf0_tsc_adjust_ops,
++		&kvm_cpuid_leaf0_tsc_adjust, 0644);
++MODULE_PARM_DESC(cpuid_leaf0_tsc_adjust,
++		 "Track RDTSC; CPUID leaf 0; RDTSC sequences for hardware-fidelity testing");
++
++uint kvm_cpuid_leaf0_tsc_target_cycles = 300;
++EXPORT_SYMBOL_GPL(kvm_cpuid_leaf0_tsc_target_cycles);
++module_param_named(cpuid_leaf0_tsc_target_cycles,
++		   kvm_cpuid_leaf0_tsc_target_cycles, uint, 0644);
++MODULE_PARM_DESC(cpuid_leaf0_tsc_target_cycles,
++		 "Guest-visible cycles to leave after adjusted CPUID leaf 0 exits");
++
++static uint cpuid_leaf0_tsc_exit_compensation;
++module_param_named(cpuid_leaf0_tsc_exit_compensation,
++		   cpuid_leaf0_tsc_exit_compensation, uint, 0644);
++MODULE_PARM_DESC(cpuid_leaf0_tsc_exit_compensation,
++		 "Cycles to subtract from KVM's VM-exit timestamp before CPUID leaf 0 TSC adjustment");
++
++uint kvm_cpuid_leaf0_tsc_rdtsc_window_cycles = 500000;
++EXPORT_SYMBOL_GPL(kvm_cpuid_leaf0_tsc_rdtsc_window_cycles);
++module_param_named(cpuid_leaf0_tsc_rdtsc_window_cycles,
++		   kvm_cpuid_leaf0_tsc_rdtsc_window_cycles, uint, 0644);
++MODULE_PARM_DESC(cpuid_leaf0_tsc_rdtsc_window_cycles,
++		 "Host TSC window for pairing RDTSC; CPUID leaf 0; RDTSC sequences");
++
++uint kvm_cpuid_leaf0_tsc_plain_window_cycles = 50000;
++EXPORT_SYMBOL_GPL(kvm_cpuid_leaf0_tsc_plain_window_cycles);
++module_param_named(cpuid_leaf0_tsc_plain_window_cycles,
++		   kvm_cpuid_leaf0_tsc_plain_window_cycles, uint, 0644);
++MODULE_PARM_DESC(cpuid_leaf0_tsc_plain_window_cycles,
++		 "Host TSC window for shaping adjacent RDTSC/RDTSCP reads");
++
+ /*
+  * Unlike "struct cpuinfo_x86.x86_capability", kvm_cpu_caps doesn't need to be
+  * aligned to sizeof(unsigned long) because it's not accessed via bitops.
+@@ -2050,17 +2111,41 @@ EXPORT_SYMBOL_GPL(kvm_cpuid);
+ int kvm_emulate_cpuid(struct kvm_vcpu *vcpu)
+ {
+ 	u32 eax, ebx, ecx, edx;
++	u32 function;
+ 
+ 	if (cpuid_fault_enabled(vcpu) && !kvm_require_cpl(vcpu, 0))
+ 		return 1;
+ 
+ 	eax = kvm_rax_read(vcpu);
+ 	ecx = kvm_rcx_read(vcpu);
++	function = eax;
+ 	kvm_cpuid(vcpu, &eax, &ebx, &ecx, &edx, false);
+ 	kvm_rax_write(vcpu, eax);
+ 	kvm_rbx_write(vcpu, ebx);
+ 	kvm_rcx_write(vcpu, ecx);
+ 	kvm_rdx_write(vcpu, edx);
++
++	if (kvm_cpuid_leaf0_tsc_adjust && function == 0 &&
++	    !vcpu->arch.guest_tsc_protected) {
++		u64 host_tsc = rdtsc();
++		u64 age = host_tsc - vcpu->arch.cpuid_leaf0_last_rdtsc_host_tsc;
++
++		if (vcpu->arch.cpuid_leaf0_last_rdtsc_host_tsc &&
++		    age <= kvm_cpuid_leaf0_tsc_rdtsc_window_cycles) {
++			vcpu->arch.cpuid_leaf0_next_rdtsc_tsc =
++				vcpu->arch.cpuid_leaf0_last_rdtsc_tsc +
++				kvm_cpuid_leaf0_tsc_target_cycles;
++			vcpu->arch.cpuid_leaf0_next_rdtsc_host_tsc = host_tsc;
++			vcpu->arch.cpuid_leaf0_next_rdtsc_valid = true;
++		} else {
++			u64 target_tsc = vcpu->arch.last_guest_tsc;
++
++			target_tsc -= min_t(u64, target_tsc, cpuid_leaf0_tsc_exit_compensation);
++			target_tsc += kvm_cpuid_leaf0_tsc_target_cycles;
++			kvm_vcpu_set_l1_tsc(vcpu, target_tsc);
++		}
++	}
++
+ 	return kvm_skip_emulated_instruction(vcpu);
+ }
+ EXPORT_SYMBOL_GPL(kvm_emulate_cpuid);
+diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
+index aa157fe5b..b0e5306d5 100644
+--- a/arch/x86/kvm/vmx/vmx.c
++++ b/arch/x86/kvm/vmx/vmx.c
+@@ -4351,6 +4351,11 @@ void vmx_refresh_apicv_exec_ctrl(struct kvm_vcpu *vcpu)
+ 
+ 	pin_controls_set(vmx, vmx_pin_based_exec_ctrl(vmx));
+ 
++	if (kvm_cpuid_leaf0_tsc_adjust)
++		exec_controls_setbit(vmx, CPU_BASED_RDTSC_EXITING);
++	else
++		exec_controls_clearbit(vmx, CPU_BASED_RDTSC_EXITING);
++
+ 	if (kvm_vcpu_apicv_active(vcpu)) {
+ 		secondary_exec_controls_setbit(vmx,
+ 					       SECONDARY_EXEC_APIC_REGISTER_VIRT |
+@@ -4376,10 +4381,11 @@ static u32 vmx_exec_control(struct vcpu_vmx *vmx)
+ 	 * Not used by KVM, but fully supported for nesting, i.e. are allowed in
+ 	 * vmcs12 and propagated to vmcs02 when set in vmcs12.
+ 	 */
+-	exec_control &= ~(CPU_BASED_RDTSC_EXITING |
+-			  CPU_BASED_USE_IO_BITMAPS |
++	exec_control &= ~(CPU_BASED_USE_IO_BITMAPS |
+ 			  CPU_BASED_MONITOR_TRAP_FLAG |
+ 			  CPU_BASED_PAUSE_EXITING);
++	if (!kvm_cpuid_leaf0_tsc_adjust)
++		exec_control &= ~CPU_BASED_RDTSC_EXITING;
+ 
+ 	/* INTR_WINDOW_EXITING and NMI_WINDOW_EXITING are toggled dynamically */
+ 	exec_control &= ~(CPU_BASED_INTR_WINDOW_EXITING |
+@@ -6024,6 +6030,8 @@ static int (*kvm_vmx_exit_handlers[])(struct kvm_vcpu *vcpu) = {
+ 	[EXIT_REASON_INVD]		      = kvm_emulate_invd,
+ 	[EXIT_REASON_INVLPG]		      = handle_invlpg,
+ 	[EXIT_REASON_RDPMC]                   = kvm_emulate_rdpmc,
++	[EXIT_REASON_RDTSC]                   = kvm_emulate_rdtsc_leaf0_tracking,
++	[EXIT_REASON_RDTSCP]                  = kvm_emulate_rdtscp_leaf0_tracking,
+ 	[EXIT_REASON_VMCALL]                  = kvm_emulate_hypercall,
+ 	[EXIT_REASON_VMCLEAR]		      = handle_vmx_instruction,
+ 	[EXIT_REASON_VMLAUNCH]		      = handle_vmx_instruction,
+diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
+index e6ae22670..0298a32cf 100644
+--- a/arch/x86/kvm/x86.c
++++ b/arch/x86/kvm/x86.c
+@@ -2620,6 +2620,70 @@ static void kvm_vcpu_write_tsc_offset(struct kvm_vcpu *vcpu, u64 l1_offset)
+ 	kvm_x86_call(write_tsc_offset)(vcpu);
+ }
+ 
++void kvm_vcpu_set_l1_tsc(struct kvm_vcpu *vcpu, u64 target_tsc)
++{
++	kvm_vcpu_write_tsc_offset(vcpu,
++				  kvm_compute_l1_tsc_offset(vcpu, target_tsc));
++}
++EXPORT_SYMBOL_GPL(kvm_vcpu_set_l1_tsc);
++
++static u64 kvm_read_l1_tsc_for_leaf0_tracking(struct kvm_vcpu *vcpu)
++{
++	u64 host_tsc = rdtsc();
++	u64 guest_tsc = kvm_read_l1_tsc(vcpu, host_tsc);
++	u64 age;
++
++	if (kvm_cpuid_leaf0_tsc_adjust) {
++		if (vcpu->arch.cpuid_leaf0_next_rdtsc_valid) {
++			age = host_tsc - vcpu->arch.cpuid_leaf0_next_rdtsc_host_tsc;
++			if (age <= kvm_cpuid_leaf0_tsc_rdtsc_window_cycles) {
++				guest_tsc = vcpu->arch.cpuid_leaf0_next_rdtsc_tsc;
++				vcpu->arch.cpuid_leaf0_next_rdtsc_valid = false;
++				goto record_rdtsc;
++			}
++
++			vcpu->arch.cpuid_leaf0_next_rdtsc_valid = false;
++		}
++
++		age = host_tsc - vcpu->arch.cpuid_leaf0_last_rdtsc_host_tsc;
++		if (age <= kvm_cpuid_leaf0_tsc_plain_window_cycles) {
++			guest_tsc = vcpu->arch.cpuid_leaf0_last_rdtsc_tsc +
++				    kvm_cpuid_leaf0_tsc_target_cycles;
++		}
++	}
++
++record_rdtsc:
++	if (kvm_cpuid_leaf0_tsc_adjust) {
++		vcpu->arch.cpuid_leaf0_last_rdtsc_tsc = guest_tsc;
++		vcpu->arch.cpuid_leaf0_last_rdtsc_host_tsc = host_tsc;
++	}
++
++	return guest_tsc;
++}
++
++int kvm_emulate_rdtsc_leaf0_tracking(struct kvm_vcpu *vcpu)
++{
++	u64 guest_tsc = kvm_read_l1_tsc_for_leaf0_tracking(vcpu);
++
++	kvm_rax_write(vcpu, lower_32_bits(guest_tsc));
++	kvm_rdx_write(vcpu, upper_32_bits(guest_tsc));
++	return kvm_skip_emulated_instruction(vcpu);
++}
++EXPORT_SYMBOL_GPL(kvm_emulate_rdtsc_leaf0_tracking);
++
++int kvm_emulate_rdtscp_leaf0_tracking(struct kvm_vcpu *vcpu)
++{
++	u64 guest_tsc = kvm_read_l1_tsc_for_leaf0_tracking(vcpu);
++	u64 tsc_aux = 0;
++
++	kvm_get_msr(vcpu, MSR_TSC_AUX, &tsc_aux);
++	kvm_rax_write(vcpu, lower_32_bits(guest_tsc));
++	kvm_rdx_write(vcpu, upper_32_bits(guest_tsc));
++	kvm_rcx_write(vcpu, lower_32_bits(tsc_aux));
++	return kvm_skip_emulated_instruction(vcpu);
++}
++EXPORT_SYMBOL_GPL(kvm_emulate_rdtscp_leaf0_tracking);
++
+ static void kvm_vcpu_write_tsc_multiplier(struct kvm_vcpu *vcpu, u64 l1_multiplier)
+ {
+ 	vcpu->arch.l1_tsc_scaling_ratio = l1_multiplier;
+@@ -10481,8 +10545,10 @@ void __kvm_vcpu_update_apicv(struct kvm_vcpu *vcpu)
+ 	activate = kvm_vcpu_apicv_activated(vcpu) &&
+ 		   (kvm_get_apic_mode(vcpu) != LAPIC_MODE_DISABLED);
+ 
+-	if (apic->apicv_active == activate)
++	if (apic->apicv_active == activate) {
++		kvm_x86_call(refresh_apicv_exec_ctrl)(vcpu);
+ 		goto out;
++	}
+ 
+ 	apic->apicv_active = activate;
+ 	kvm_apic_update_apicv(vcpu);
